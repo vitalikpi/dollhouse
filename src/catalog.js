@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { box, cyl, sph, cap, cone, torus, hemi, G, rot, scl, mat, shade, noShadow } from './prims.js';
 import { buildFigure, PRESETS, OUTFITS } from './figures.js';
 
-export const CATEGORIES = ['Furniture', 'Kitchen', 'Food', 'Bathroom', 'Decor & toys', 'People', 'Pets', 'Garden'];
+export const CATEGORIES = ['Furniture', 'Kitchen', 'Food', 'Bathroom', 'Decor & toys', 'Seasonal', 'People', 'Pets', 'Garden'];
 export const ITEMS = {};
 const def = (id, o) => { ITEMS[id] = { id, colors: [], surfaces: [], anchors: [], ...o }; };
 export const uid = () => Math.random().toString(36).slice(2, 10);
@@ -610,6 +610,125 @@ def('robot', {
     box(0.04, 0.11, 0.04, c, -0.1, 0.16, 0, 0.01), box(0.04, 0.11, 0.04, c, 0.1, 0.16, 0, 0.01),
     box(0.12, 0.09, 0.09, shade(c, 0.1), 0, 0.29, 0, 0.02), sph(0.015, glow('#ffd34d'), -0.03, 0.3, 0.046), sph(0.015, glow('#ffd34d'), 0.03, 0.3, 0.046),
     cyl(0.006, 0.006, 0.05, BLACK, 0, 0.36, 0, 6), sph(0.015, '#e5735f', 0, 0.39, 0)),
+});
+
+// ---------------------------------------------------------------- Seasonal
+cat = 'Seasonal';
+const SNOW = '#f4f8fb', PINE = '#3f8f5a', BERRY = '#d62b3a', FLAME = glow('#ffb347');
+const bow = (c, x, y, z) => [rot(torus(0.04, 0.012, c, x - 0.035, y, z), 0, 0, 0.5), rot(torus(0.04, 0.012, c, x + 0.035, y, z), 0, 0, -0.5), sph(0.02, c, x, y, z)];
+def('xmastree', {
+  name: 'Christmas tree', cat, size: [1.2, 2.2, 1.2], colors: ['#e5735f', '#4f86c6', '#c86bc6', '#f7f5f0'],
+  build: c => {
+    const g = G(cyl(0.2, 0.16, 0.3, BERRY, 0, 0.15, 0), cyl(0.06, 0.08, 0.3, '#8f5f36', 0, 0.4, 0, 10),
+      sph(0.07, glow('#f6d04d'), 0, 2.1, 0),
+      [0, 1, 2, 3, 4].map(i => rot(box(0.03, 0.2, 0.02, glow('#f6d04d'), 0, 2.1, 0, 0), 0, 0, (i * Math.PI * 2) / 5)));
+    // Three cone tiers [radius, height, centre y], each ringed with baubles and fairy lights near its base.
+    [[0.6, 0.8, 0.85], [0.46, 0.7, 1.3], [0.32, 0.6, 1.75]].forEach(([R, h, y0], t) => {
+      g.add(cone(R, h, shade(PINE, t * 0.05), 0, y0, 0));
+      const n = 7 - t * 2, y = y0 - h / 2 + 0.15 * h, r = R * 0.85 + 0.02;
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2 + t, a2 = a + Math.PI / n;
+        g.add(sph(0.045, i % 2 ? '#f6d04d' : c, Math.sin(a) * r, y - 0.02, Math.cos(a) * r),
+          sph(0.02, glow(BRIGHT[(i + t) % 5]), Math.sin(a2) * (r - 0.06), y + 0.12, Math.cos(a2) * (r - 0.06)));
+      }
+    });
+    return g;
+  },
+});
+def('present', {
+  name: 'Present', cat, size: [0.3, 0.28, 0.3], colors: BRIGHT, surfaces: [{ y: 0.22, w: 0.28, d: 0.28 }],
+  build: c => G(box(0.3, 0.22, 0.3, c, 0, 0.11, 0, 0.02),
+    box(0.06, 0.225, 0.305, WHITE, 0, 0.1125, 0, 0.005), box(0.305, 0.225, 0.06, WHITE, 0, 0.1125, 0, 0.005), bow(WHITE, 0, 0.25, 0)),
+});
+def('snowman', {
+  name: 'Snowman', cat, size: [0.7, 1.22, 0.56], colors: ['#e5735f', '#4f86c6', '#7cb77c', '#f1c24b'],
+  build: c => G(sph(0.28, SNOW, 0, 0.26, 0), sph(0.2, SNOW, 0, 0.66, 0), sph(0.14, SNOW, 0, 0.96, 0),
+    cyl(0.15, 0.15, 0.02, BLACK, 0, 1.08, 0), cyl(0.1, 0.1, 0.14, BLACK, 0, 1.15, 0), cyl(0.102, 0.102, 0.03, BERRY, 0, 1.105, 0),
+    rot(cone(0.025, 0.12, '#ee8a2d', 0, 0.96, 0.18), Math.PI / 2, 0, 0),
+    sph(0.015, BLACK, -0.045, 1.0, 0.13), sph(0.015, BLACK, 0.045, 1.0, 0.13),
+    [0.6, 0.7].map(y => sph(0.02, BLACK, 0, y, 0.195)), [0.22, 0.34].map(y => sph(0.022, BLACK, 0, y, 0.275)),
+    rot(torus(0.14, 0.035, c, 0, 0.82, 0), Math.PI / 2, 0, 0), box(0.07, 0.2, 0.03, c, 0.07, 0.72, 0.15, 0.01),
+    [-1, 1].map(sx => rot(cyl(0.012, 0.012, 0.35, '#6b4a2b', sx * 0.3, 0.74, 0, 6), 0, 0, -sx * 1.0))),
+});
+def('wreath', {
+  name: 'Wreath', cat, size: [0.5, 0.5, 0.12], wallMount: true, colors: [BERRY, '#f1c24b', '#4f86c6', WHITE],
+  build: c => G(torus(0.18, 0.06, PINE, 0, 0, 0.06),
+    Array.from({ length: 10 }, (_, i) => sph(0.022, i % 3 ? BERRY : WHITE, Math.sin(i * 0.63) * 0.2, Math.cos(i * 0.63) * 0.2, 0.11)),
+    bow(c, 0, -0.18, 0.12)),
+});
+def('stocking', {
+  name: 'Stocking', cat, size: [0.34, 0.5, 0.1], wallMount: true, colors: [BERRY, PINE, '#4f86c6', '#c86bc6'],
+  build: c => G(box(0.18, 0.32, 0.07, c, -0.04, 0, 0.05, 0.03), box(0.28, 0.12, 0.07, c, 0.01, -0.17, 0.05, 0.05),
+    box(0.22, 0.1, 0.08, WHITE, -0.04, 0.19, 0.05, 0.03), torus(0.03, 0.006, WHITE, -0.12, 0.24, 0.05)),
+});
+def('lights', {
+  name: 'Fairy lights', cat, size: [1.2, 0.25, 0.1], wallMount: true, colors: ['#ffd77a', '#ff6b6b', '#7fc8ff', '#c78bff'],
+  build: c => {
+    const g = G();
+    for (let i = 0, x = -0.55; x < 0.56; i++, x += 0.05) {
+      const y = 0.08 - 0.16 * (1 - (x / 0.6) ** 2);
+      g.add(sph(0.035, PINE, x, y, 0.04));
+      if (i % 3 === 1) g.add(sph(0.022, glow(c), x, y - 0.04, 0.07));
+    }
+    return g;
+  },
+});
+def('pumpkin', {
+  name: "Jack-o'-lantern", cat, size: [0.36, 0.34, 0.36], colors: ['#ee8a2d', '#f6d04d', '#f7f5f0'],
+  build: c => G([0, 1, 2, 3, 4, 5].map(i => rot(scl(sph(0.15, c, 0, 0.14, 0), 0.55, 0.9, 1), 0, (i * Math.PI) / 6, 0)),
+    cyl(0.02, 0.03, 0.07, '#5a7a2a', 0, 0.3, 0, 8),
+    [-1, 1].map(sx => rot(cyl(0.03, 0.03, 0.01, FLAME, sx * 0.05, 0.18, 0.143, 3), Math.PI / 2, 0, 0)),
+    box(0.12, 0.03, 0.01, FLAME, 0, 0.1, 0.143, 0.005)),
+});
+def('ghost', {
+  name: 'Ghost', cat, size: [0.22, 0.4, 0.22], colors: [SNOW, '#c9a7e8', '#a8e0c0'],
+  build: c => G(cap(0.1, 0.18, c, 0, 0.2, 0), sph(0.018, BLACK, -0.035, 0.28, 0.09), sph(0.018, BLACK, 0.035, 0.28, 0.09),
+    scl(sph(0.02, BLACK, 0, 0.22, 0.095), 1, 1.4, 0.5), [-1, 1].map(sx => scl(sph(0.035, c, sx * 0.1, 0.18, 0), 0.6, 1.2, 0.8))),
+});
+def('easterbasket', {
+  name: 'Easter basket', cat, size: [0.34, 0.3, 0.26], colors: ['#c8945a', '#f2a3b5', '#8fb8e8'],
+  build: c => G(scl(cyl(0.15, 0.12, 0.14, c, 0, 0.07, 0), 1, 1, 0.75), scl(cyl(0.14, 0.14, 0.02, '#7cc36b', 0, 0.13, 0), 1, 1, 0.75),
+    [[-0.07, 0.01, '#f2a3b5'], [0, -0.03, '#f6d77a'], [0.07, 0.02, '#8fb8e8'], [-0.02, 0.05, '#c9a7e8'], [0.05, -0.05, '#a8d5a2']]
+      .map(([x, z, col]) => scl(sph(0.035, col, x, 0.16, z), 1, 1.3, 1)),
+    torus(0.14, 0.012, shade(c, -0.15), 0, 0.14, 0, Math.PI)),
+});
+def('leaves', {
+  name: 'Leaf pile', cat, size: [0.7, 0.18, 0.5],
+  build: () => G([[0, 0, 0.22, '#e8a33d'], [-0.2, 0.05, 0.16, '#c9583c'], [0.2, -0.05, 0.16, '#d9472b'], [0.1, 0.12, 0.13, '#f1c24b'], [-0.12, -0.1, 0.14, '#b5713a']]
+    .map(([x, z, r, col]) => scl(sph(r, col, x, 0.02, z), 1, 0.4, 0.8))),
+});
+def('menorah', {
+  name: 'Menorah', cat, size: [0.5, 0.4, 0.12], colors: ['#9fd0e8', WHITE, '#f1c24b'],
+  build: c => G(cyl(0.08, 0.1, 0.03, BRASS, 0, 0.015, 0), cyl(0.015, 0.015, 0.2, BRASS, 0, 0.12, 0, 8),
+    box(0.44, 0.02, 0.03, BRASS, 0, 0.22, 0, 0.005), cyl(0.02, 0.02, 0.06, BRASS, 0, 0.25, 0, 8),
+    [-4, -3, -2, -1, 0, 1, 2, 3, 4].map(i => {
+      const x = i * 0.05, y = i === 0 ? 0.32 : 0.27;
+      return [cyl(0.01, 0.01, 0.08, c, x, y, 0, 8), scl(sph(0.012, FLAME, x, y + 0.055, 0), 1, 1.5, 1)];
+    })),
+});
+def('balloons', {
+  name: 'Party balloons', cat, size: [0.5, 1.4, 0.3], colors: BRIGHT,
+  build: c => G(box(0.08, 0.05, 0.08, '#888', 0, 0.025, 0, 0.01),
+    [[-0.13, 1.15, 0, c], [0.12, 1.22, -0.05, BRIGHT[(BRIGHT.indexOf(c) + 1) % 5]], [0.02, 1.32, 0.05, BRIGHT[(BRIGHT.indexOf(c) + 2) % 5]]].map(([x, y, z, col]) => {
+      // A straight string from the weight up to the knot under each balloon.
+      const top = y - 0.15, len = Math.hypot(x, top - 0.05, z);
+      const s = cyl(0.003, 0.003, len, '#ddd', x / 2, (top + 0.05) / 2, z / 2, 4);
+      s.lookAt(x, top, z);
+      s.rotateX(Math.PI / 2);
+      return [scl(sph(0.12, col, x, y, z), 1, 1.2, 1), cone(0.02, 0.03, col, x, top + 0.01, z, 8), s];
+    })),
+});
+def('gingerbread', {
+  name: 'Gingerbread house', cat, size: [0.3, 0.3, 0.3],
+  build: () => G(box(0.24, 0.16, 0.24, '#b5713a', 0, 0.08, 0, 0.01),
+    rot(box(0.19, 0.025, 0.28, WHITE, -0.068, 0.22, 0, 0.01), 0, 0, 0.7), rot(box(0.19, 0.025, 0.28, WHITE, 0.068, 0.22, 0, 0.01), 0, 0, -0.7),
+    box(0.06, 0.09, 0.005, '#6b3e22', 0, 0.045, 0.121, 0), box(0.05, 0.05, 0.005, '#f6d77a', 0.121, 0.09, 0, 0),
+    [[-0.07, 0.11, BERRY], [0.07, 0.11, '#7cb77c'], [-0.07, 0.04, '#4f86c6'], [0.07, 0.04, '#f1c24b']].map(([x, y, col]) => sph(0.014, col, x, y, 0.122))),
+});
+def('candycane', {
+  name: 'Candy cane', cat, size: [0.1, 0.3, 0.04], colors: [BERRY, PINE, '#4f86c6'],
+  build: c => G(Array.from({ length: 8 }, (_, i) => cyl(0.012, 0.012, 0.03, i % 2 ? WHITE : c, -0.035, 0.015 + i * 0.03, 0, 10)),
+    torus(0.035, 0.012, c, 0, 0.24, 0, Math.PI)),
 });
 
 // ---------------------------------------------------------------- People

@@ -21,7 +21,7 @@ scene.background = new THREE.Color('#bfe3ff');
 scene.fog = new THREE.Fog('#bfe3ff', 40, 90);
 
 const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 300);
-const HOME = { pos: new THREE.Vector3(0, 4.8, 18), target: new THREE.Vector3(0, 4.2, 0) };
+const HOME = { pos: new THREE.Vector3(0, 6.4, 23), target: new THREE.Vector3(0, 5.8, 0) };
 camera.position.copy(HOME.pos);
 
 // The camera stays in front of the open side of the house.
@@ -29,13 +29,13 @@ const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.copy(HOME.target);
 controls.enableDamping = true;
 controls.minDistance = 3;
-controls.maxDistance = 30;
+controls.maxDistance = 36;
 controls.minPolarAngle = 0.3;
 controls.maxPolarAngle = 1.62;
 controls.minAzimuthAngle = -1.2;
 controls.maxAzimuthAngle = 1.2;
 controls.screenSpacePanning = true;
-const TARGET_MIN = new THREE.Vector3(-7, -0.5, -3), TARGET_MAX = new THREE.Vector3(7, 9, 6);
+const TARGET_MIN = new THREE.Vector3(-7, -0.5, -3), TARGET_MAX = new THREE.Vector3(7, 12, 6);
 
 const house = buildHouse();
 scene.add(house.group);
@@ -59,7 +59,8 @@ world.focus = id => {
     const d = Math.max(h / 2 / tanH, w / 2 / (tanH * camera.aspect));
     const cx = (r.x0 + r.x1) / 2, cy = r.y + r.h * 0.45;
     target = new THREE.Vector3(cx, cy, 0);
-    pos = new THREE.Vector3(cx, cy + 1.2, Z1 + d);
+    // Look level into the attic rooms so the roof eave doesn't block the view.
+    pos = new THREE.Vector3(cx, cy + (r.y >= 9 ? 0 : 1.2), Z1 + d);
   } else if (id === 'garden') {
     target = new THREE.Vector3(0, 1.5, 2);
     pos = new THREE.Vector3(0, 6, 22);

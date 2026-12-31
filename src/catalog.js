@@ -4,10 +4,10 @@
 //   surfaces: tops other items can be stacked on, in the item's local space
 //   anchors:  spots where figurines snap to sit or lie
 import * as THREE from 'three';
-import { box, cyl, sph, cap, cone, torus, G, rot, scl, mat, shade, noShadow } from './prims.js';
+import { box, cyl, sph, cap, cone, torus, hemi, G, rot, scl, mat, shade, noShadow } from './prims.js';
 import { buildFigure, PRESETS, OUTFITS } from './figures.js';
 
-export const CATEGORIES = ['Furniture', 'Kitchen', 'Bathroom', 'Decor & toys', 'People', 'Pets', 'Garden'];
+export const CATEGORIES = ['Furniture', 'Kitchen', 'Food', 'Bathroom', 'Decor & toys', 'People', 'Pets', 'Garden'];
 export const ITEMS = {};
 const def = (id, o) => { ITEMS[id] = { id, colors: [], surfaces: [], anchors: [], ...o }; };
 export const uid = () => Math.random().toString(36).slice(2, 10);
@@ -21,6 +21,17 @@ const CORNERS = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
 const glow = c => mat(c, { emissive: c, emissiveIntensity: 0.5 });
 const legs4 = (w, d, h, c, r = 0.03, inset = 0.06) =>
   CORNERS.map(([sx, sz]) => cyl(r, r, h, c, sx * (w / 2 - inset), h / 2, sz * (d / 2 - inset), 12));
+const MIRROR = mat('#d6ecf3', { metalness: 0.6, roughness: 0.1 });
+// A curved rocker runner of radius R lying in the y–z plane, its lowest point at floor level.
+const runner = (R, arc, c, x) => rot(torus(R, 0.02, c, x, R + 0.02, 0, arc), 0, Math.PI / 2, -Math.PI / 2 - arc / 2);
+// An upright half-disc (flat edge down) of thickness t, for slices.
+function halfDisc(r, t, c, x, y, z) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, t, 24, 1, false, Math.PI / 2, Math.PI), mat(c));
+  m.position.set(x, y, z);
+  m.rotation.x = Math.PI / 2;
+  m.castShadow = m.receiveShadow = true;
+  return m;
+}
 
 // ---------------------------------------------------------------- Furniture
 let cat = 'Furniture';
@@ -195,6 +206,76 @@ def('shelf', {
     box(0.03, 0.12, 0.2, shade(c, -0.15), -0.3, -0.08, 0.1, 0.005), box(0.03, 0.12, 0.2, shade(c, -0.15), 0.3, -0.08, 0.1, 0.005)),
 });
 
+def('singlebed', {
+  name: 'Single bed', cat, size: [1.0, 0.9, 2.0], colors: ['#f2a3b5', '#8fb8e8', '#f6d77a', '#c9a7e8', '#a8d5a2'],
+  surfaces: [{ y: 0.62, w: 0.9, d: 1.7, z: 0.1 }], anchors: [{ type: 'lie', pos: [0, 0.58, 0.1], rotY: 0 }],
+  build: c => G(
+    box(1.0, 0.22, 2.0, WHITE, 0, 0.25, 0), legs4(1.0, 2.0, 0.14, WHITE, 0.035),
+    box(0.92, 0.2, 1.86, WHITE, 0, 0.46, 0.04, 0.05), box(0.96, 0.08, 1.25, c, 0, 0.58, 0.36, 0.03),
+    box(0.55, 0.12, 0.32, shade(c, 0.12), 0, 0.62, -0.65, 0.05),
+    box(1.0, 0.9, 0.08, WHITE, 0, 0.45, -0.96), box(0.7, 0.3, 0.02, c, 0, 0.72, -0.915, 0.01)),
+});
+def('dresser', {
+  name: 'Chest of drawers', cat, size: [1.0, 0.92, 0.5], colors: ['#f2a3b5', '#8fb8e8', WHITE, WOOD, '#f6d77a'],
+  surfaces: [{ y: 0.92, w: 0.98, d: 0.48 }],
+  build: c => G(
+    box(1.0, 0.84, 0.5, c, 0, 0.46, 0, 0.015), box(1.04, 0.04, 0.54, shade(c, -0.1), 0, 0.9, 0, 0.01),
+    [0.24, 0.48, 0.72].map(y => [box(0.92, 0.2, 0.015, shade(c, 0.06), 0, y, 0.25, 0.005),
+      sph(0.02, BRASS, -0.25, y, 0.265), sph(0.02, BRASS, 0.25, y, 0.265)]),
+    legs4(0.94, 0.44, 0.04, DARKWOOD, 0.02, 0.03)),
+});
+def('vanity', {
+  name: 'Dressing table', cat, size: [1.0, 1.45, 0.45], colors: [WHITE, '#f2a3b5', '#c9a7e8', WOOD],
+  surfaces: [{ y: 0.75, w: 0.96, d: 0.26, z: 0.08 }],
+  build: c => G(
+    box(1.0, 0.04, 0.45, c, 0, 0.73, 0, 0.01), box(0.96, 0.12, 0.42, c, 0, 0.65, 0, 0.01),
+    box(0.4, 0.08, 0.01, shade(c, 0.06), 0, 0.65, 0.215, 0), sph(0.018, BRASS, 0, 0.65, 0.225),
+    legs4(1.0, 0.45, 0.6, c, 0.025, 0.05),
+    box(0.06, 0.14, 0.04, c, 0, 0.81, -0.17, 0.01),
+    rot(cyl(0.3, 0.3, 0.03, c, 0, 1.15, -0.17, 32), Math.PI / 2, 0, 0),
+    rot(cyl(0.26, 0.26, 0.032, MIRROR, 0, 1.15, -0.168, 32), Math.PI / 2, 0, 0)),
+});
+def('stool', {
+  name: 'Stool', cat, size: [0.36, 0.5, 0.36], colors: [WOOD, '#f2a3b5', '#8fb8e8', WHITE, '#e5735f'],
+  surfaces: [{ y: 0.5, w: 0.26, d: 0.26 }], anchors: [{ type: 'sit', pos: [0, 0.5, 0], rotY: 0 }],
+  build: c => G(cyl(0.18, 0.18, 0.05, c, 0, 0.475, 0),
+    [0, 2.09, 4.19].map(a => cyl(0.018, 0.018, 0.46, shade(c, -0.1), Math.sin(a) * 0.12, 0.23, Math.cos(a) * 0.12, 8))),
+});
+def('rocker', {
+  name: 'Rocking chair', cat, size: [0.6, 1.07, 0.65], colors: [WOOD, WHITE, '#7cb77c', '#f2a3b5'],
+  surfaces: [{ y: 0.49, w: 0.42, d: 0.4 }], anchors: [{ type: 'sit', pos: [0, 0.48, -0.02], rotY: 0 }],
+  build: c => G(
+    [-1, 1].map(sx => [
+      runner(0.8, 0.8, c, sx * 0.24),
+      cyl(0.02, 0.02, 0.38, c, sx * 0.24, 0.25, 0.2, 8), cyl(0.02, 0.02, 0.38, c, sx * 0.24, 0.25, -0.2, 8),
+      box(0.04, 0.6, 0.04, c, sx * 0.24, 0.75, -0.23, 0.01), box(0.04, 0.03, 0.42, c, sx * 0.24, 0.66, -0.02, 0.01),
+      cyl(0.015, 0.015, 0.2, c, sx * 0.24, 0.56, 0.18, 8)]),
+    box(0.52, 0.05, 0.5, c, 0, 0.44, 0, 0.01), box(0.46, 0.05, 0.44, shade(c, 0.15), 0, 0.47, 0, 0.02),
+    box(0.52, 0.06, 0.04, c, 0, 1.04, -0.23, 0.01), [-0.12, 0, 0.12].map(x => box(0.04, 0.5, 0.02, c, x, 0.77, -0.23, 0.005))),
+});
+def('beanbag', {
+  name: 'Bean bag', cat, size: [0.75, 0.65, 0.75], colors: ['#f2a3b5', '#8fb8e8', '#e5735f', '#7cb77c', '#c9a7e8'],
+  anchors: [{ type: 'sit', pos: [0, 0.36, 0.05], rotY: 0 }],
+  build: c => G(scl(sph(0.36, c, 0, 0.2, 0.05), 1, 0.6, 1), scl(sph(0.3, shade(c, -0.05), 0, 0.38, -0.17), 1.05, 0.85, 0.7)),
+});
+def('cubeshelf', {
+  name: 'Toy shelf', cat, size: [0.9, 0.9, 0.35], colors: [WHITE, '#f2a3b5', '#8fb8e8', WOOD],
+  surfaces: [{ y: 0.9, w: 0.86, d: 0.32 }],
+  build: c => G(
+    box(0.03, 0.9, 0.35, c, -0.435, 0.45, 0, 0), box(0.03, 0.9, 0.35, c, 0.435, 0.45, 0, 0),
+    box(0.9, 0.03, 0.35, c, 0, 0.885, 0, 0), box(0.9, 0.03, 0.35, c, 0, 0.015, 0, 0),
+    box(0.84, 0.03, 0.35, c, 0, 0.45, 0, 0), box(0.03, 0.84, 0.35, c, 0, 0.45, 0, 0),
+    box(0.87, 0.87, 0.015, shade(c, -0.1), 0, 0.45, -0.17, 0),
+    [['#e5735f', -0.22, 0.18], ['#f1c24b', 0.22, 0.18], ['#7cb77c', -0.22, 0.615], ['#4f86c6', 0.22, 0.615]].map(([bc, x, y]) =>
+      [box(0.36, 0.3, 0.3, bc, x, y, 0.01, 0.02), box(0.1, 0.03, 0.01, shade(bc, -0.2), x, y + 0.08, 0.165, 0.005)])),
+});
+def('coatstand', {
+  name: 'Coat stand', cat, size: [0.44, 1.7, 0.44], colors: [WOOD, DARKWOOD, WHITE, BLACK],
+  build: c => G(cyl(0.2, 0.22, 0.04, c, 0, 0.02, 0), cyl(0.025, 0.025, 1.6, c, 0, 0.82, 0, 10), sph(0.045, c, 0, 1.65, 0),
+    [0, Math.PI / 2, Math.PI, Math.PI * 1.5].map(a => rot(cyl(0.012, 0.012, 0.14, c, Math.sin(a) * 0.06, 1.52, Math.cos(a) * 0.06, 8), Math.cos(a) * 0.8, 0, -Math.sin(a) * 0.8)),
+    box(0.32, 0.55, 0.08, '#e5735f', 0, 1.22, 0.12, 0.03)),
+});
+
 // ---------------------------------------------------------------- Kitchen
 cat = 'Kitchen';
 def('fridge', {
@@ -245,6 +326,28 @@ def('cup', {
   name: 'Cup', cat, size: [0.14, 0.1, 0.1], colors: BRIGHT,
   build: c => G(cyl(0.045, 0.04, 0.09, c, 0, 0.045, 0, 16), torus(0.03, 0.008, c, 0.05, 0.05, 0)),
 });
+def('microwave', {
+  name: 'Microwave', cat, size: [0.5, 0.3, 0.36], colors: [WHITE, BLACK, METAL, '#f2a3b5'],
+  surfaces: [{ y: 0.3, w: 0.46, d: 0.32 }],
+  build: c => G(box(0.5, 0.3, 0.36, c, 0, 0.15, 0, 0.02), box(0.3, 0.2, 0.01, '#2b3a44', -0.07, 0.15, 0.181, 0.005),
+    box(0.1, 0.22, 0.01, '#555', 0.17, 0.15, 0.181, 0), [0.21, 0.17, 0.13].map(y => sph(0.012, '#9fd0e8', 0.17, y, 0.19))),
+});
+def('toaster', {
+  name: 'Toaster', cat, size: [0.26, 0.24, 0.15], colors: [METAL, '#e5735f', '#9fd0e8', WHITE],
+  build: c => G(box(0.26, 0.18, 0.15, c, 0, 0.09, 0, 0.04),
+    [-0.035, 0.035].map(z => [box(0.18, 0.01, 0.025, BLACK, 0, 0.181, z, 0), box(0.14, 0.06, 0.015, '#d9a05b', 0, 0.2, z, 0.005)]),
+    box(0.02, 0.04, 0.03, BLACK, 0.14, 0.12, 0, 0.005)),
+});
+def('highchair', {
+  name: 'High chair', cat, size: [0.5, 1.05, 0.55], colors: [WHITE, '#f6d77a', '#9fd0e8', '#f2a3b5'],
+  surfaces: [{ y: 0.815, w: 0.38, d: 0.16, z: 0.22 }], anchors: [{ type: 'sit', pos: [0, 0.645, -0.02], rotY: 0 }],
+  build: c => G(legs4(0.5, 0.5, 0.6, c, 0.022, 0.04), box(0.38, 0.05, 0.36, c, 0, 0.62, 0, 0.01),
+    box(0.38, 0.4, 0.04, c, 0, 0.84, -0.17, 0.015), box(0.42, 0.03, 0.22, WHITE, 0, 0.8, 0.22, 0.01),
+    box(0.03, 0.15, 0.3, c, -0.18, 0.72, 0.02, 0.01), box(0.03, 0.15, 0.3, c, 0.18, 0.72, 0.02, 0.01)),
+});
+
+// ---------------------------------------------------------------- Food
+cat = 'Food';
 def('fruitbowl', {
   name: 'Fruit bowl', cat, size: [0.32, 0.2, 0.32], colors: [WHITE, '#4f86c6', WOOD],
   build: c => G(scl(sph(0.15, c, 0, 0.07, 0), 1, 0.45, 1),
@@ -260,6 +363,123 @@ def('cake', {
 def('bread', {
   name: 'Bread', cat, size: [0.26, 0.12, 0.14],
   build: () => G(box(0.26, 0.12, 0.14, '#d9a05b', 0, 0.06, 0, 0.05)),
+});
+
+def('pizza', {
+  name: 'Pizza', cat, size: [0.4, 0.06, 0.4],
+  build: () => G(cyl(0.2, 0.2, 0.02, WOOD, 0, 0.01, 0, 32), cyl(0.17, 0.17, 0.02, '#e0a95a', 0, 0.03, 0, 32),
+    cyl(0.152, 0.152, 0.006, '#d9472b', 0, 0.042, 0, 32), cyl(0.145, 0.145, 0.008, '#f6d77a', 0, 0.044, 0, 32),
+    [[0.06, 0.03], [-0.07, 0.05], [0, -0.08], [-0.03, -0.01], [0.08, -0.06], [-0.08, -0.06], [0.03, 0.09]].map(([x, z]) => cyl(0.022, 0.022, 0.006, '#b5302a', x, 0.05, z, 16))),
+});
+def('burger', {
+  name: 'Burger', cat, size: [0.17, 0.15, 0.17],
+  build: () => G(cyl(0.075, 0.07, 0.03, '#d9964a', 0, 0.015, 0), cyl(0.08, 0.08, 0.025, '#6b3e22', 0, 0.042, 0),
+    rot(box(0.12, 0.006, 0.12, '#f6c33d', 0, 0.057, 0, 0), 0, Math.PI / 4, 0), cyl(0.083, 0.083, 0.01, '#7cc36b', 0, 0.064, 0),
+    cyl(0.07, 0.07, 0.012, '#e04a3a', 0, 0.075, 0), scl(hemi(0.077, Math.PI / 2, '#e0a050', 0, 0.081, 0), 1, 0.75, 1),
+    [[0.02, 0.03], [-0.03, 0.01], [0.01, -0.035], [-0.01, 0.045]].map(([x, z]) => scl(sph(0.007, '#fff6e0', x, 0.133, z), 1, 0.5, 1.5))),
+});
+def('hotdog', {
+  name: 'Hot dog', cat, size: [0.26, 0.07, 0.09],
+  build: () => G(rot(cap(0.022, 0.17, '#e0a050', 0, 0.026, -0.022), 0, 0, Math.PI / 2), rot(cap(0.022, 0.17, '#e0a050', 0, 0.026, 0.022), 0, 0, Math.PI / 2),
+    rot(cap(0.019, 0.2, '#b5452f', 0, 0.04, 0), 0, 0, Math.PI / 2), box(0.17, 0.006, 0.012, '#f6d04d', 0, 0.06, 0, 0.003)),
+});
+def('sandwich', {
+  name: 'Sandwich', cat, size: [0.2, 0.08, 0.18],
+  build: () => G(cyl(0.1, 0.1, 0.025, '#f3d9a4', 0, 0.0125, 0, 3), cyl(0.108, 0.108, 0.008, '#7cc36b', 0, 0.029, 0, 3),
+    cyl(0.098, 0.098, 0.012, '#f2a3b5', 0, 0.039, 0, 3), cyl(0.104, 0.104, 0.006, '#f6c33d', 0, 0.048, 0, 3),
+    cyl(0.1, 0.1, 0.025, '#f3d9a4', 0, 0.064, 0, 3)),
+});
+def('pancakes', {
+  name: 'Pancakes', cat, size: [0.26, 0.15, 0.26],
+  build: () => G(cyl(0.13, 0.1, 0.02, WHITE, 0, 0.01, 0, 32), [0, 1, 2, 3].map(i => cyl(0.085, 0.085, 0.022, '#d9a05b', 0, 0.033 + i * 0.024, 0, 24)),
+    cyl(0.075, 0.075, 0.006, '#8b4513', 0, 0.119, 0), box(0.04, 0.025, 0.04, '#fff1a8', 0, 0.133, 0, 0.005),
+    sph(0.012, '#3b4a9c', 0.04, 0.125, 0.03), sph(0.012, '#3b4a9c', -0.035, 0.125, 0.04), sph(0.012, '#d62b3a', 0.02, 0.125, -0.045)),
+});
+def('breakfast', {
+  name: 'Eggs & bacon', cat, size: [0.26, 0.05, 0.26], colors: ['#9fd0e8', '#f6d77a', '#f2a3b5'],
+  build: c => G(cyl(0.13, 0.1, 0.02, c, 0, 0.01, 0, 32),
+    [[-0.04, 0.02], [0.04, -0.04]].map(([x, z]) => [scl(cyl(0.05, 0.05, 0.008, WHITE, x, 0.024, z, 20), 1, 1, 0.85), scl(sph(0.02, '#f6b51e', x, 0.028, z), 1, 0.6, 1)]),
+    rot(box(0.14, 0.008, 0.03, '#b5452f', 0.01, 0.026, 0.07, 0.003), 0, 0.15, 0), rot(box(0.14, 0.008, 0.03, '#c9583c', 0.01, 0.03, 0.035, 0.003), 0, -0.1, 0)),
+});
+def('spaghetti', {
+  name: 'Spaghetti', cat, size: [0.28, 0.17, 0.28], colors: [WHITE, '#e5735f', '#4f86c6'],
+  build: c => G(scl(sph(0.13, c, 0, 0.06, 0), 1, 0.45, 1), scl(sph(0.11, '#f3d27a', 0, 0.1, 0), 1, 0.35, 1),
+    scl(sph(0.06, '#c8382a', 0, 0.125, 0), 1, 0.35, 1), sph(0.025, '#6b3e22', 0.03, 0.14, 0.02), sph(0.025, '#6b3e22', -0.03, 0.14, -0.01), sph(0.022, '#6b3e22', 0.01, 0.142, -0.04)),
+});
+def('pie', {
+  name: 'Pie', cat, size: [0.32, 0.08, 0.32], colors: ['#8e2b4a', '#4a3f8f', '#e8a33d'],
+  build: c => G(cyl(0.15, 0.12, 0.05, '#e8e1d0', 0, 0.025, 0, 32), cyl(0.13, 0.13, 0.012, c, 0, 0.052, 0, 32),
+    rot(torus(0.135, 0.018, '#e0a95a', 0, 0.055, 0), Math.PI / 2, 0, 0),
+    [-0.06, 0, 0.06].map(o => {
+      const len = 2 * Math.sqrt(0.13 ** 2 - o ** 2);
+      return [box(0.02, 0.008, len, '#e8b96a', o, 0.06, 0, 0.003), box(len, 0.008, 0.02, '#e8b96a', 0, 0.064, o, 0.003)];
+    })),
+});
+def('donut', {
+  name: 'Donut', cat, size: [0.15, 0.06, 0.15], colors: ['#f2a3b5', '#6b3e22', WHITE, '#8fb8e8'],
+  build: c => G(rot(torus(0.045, 0.025, '#d9a05b', 0, 0.025, 0), Math.PI / 2, 0, 0), scl(rot(torus(0.045, 0.024, c, 0, 0.034, 0), Math.PI / 2, 0, 0), 1, 1, 0.7),
+    [0, 1, 2, 3, 4, 5, 6].map(i => rot(box(0.014, 0.004, 0.004, BRIGHT[i % 5], Math.cos(i * 0.9) * 0.045, 0.052, Math.sin(i * 0.9) * 0.045, 0), 0, i, 0))),
+});
+def('cupcake', {
+  name: 'Cupcake', cat, size: [0.12, 0.16, 0.12], colors: ['#f2a3b5', WHITE, '#6b3e22', '#8fb8e8'],
+  build: c => G(cyl(0.05, 0.038, 0.06, '#8fd3f0', 0, 0.03, 0, 16), scl(sph(0.055, c, 0, 0.075, 0), 1, 0.7, 1), sph(0.035, c, 0, 0.11, 0),
+    sph(0.015, '#d62b3a', 0, 0.145, 0)),
+});
+def('icecream', {
+  name: 'Ice cream', cat, size: [0.1, 0.27, 0.1], colors: ['#f2a3b5', '#6b3e22', '#a8e0c0', '#fff3e0'],
+  build: c => G(rot(cone(0.04, 0.13, '#d9a05b', 0, 0.065, 0), Math.PI, 0, 0), sph(0.045, c, 0, 0.155, 0),
+    sph(0.04, shade(c, 0.12), 0, 0.215, 0), sph(0.012, '#d62b3a', 0, 0.26, 0)),
+});
+def('cookiejar', {
+  name: 'Cookie jar', cat, size: [0.2, 0.27, 0.2], colors: ['#e5735f', '#4f86c6', '#f2a3b5', WHITE],
+  build: c => G(noShadow(cyl(0.09, 0.09, 0.2, mat('#dff4ff', { transparent: true, opacity: 0.35, roughness: 0.05 }), 0, 0.1, 0)),
+    [[0, 0.02, 0, 0], [0.02, 0.05, 0.01, 0.3], [-0.02, 0.08, -0.01, -0.3], [0.01, 0.11, 0, 0.2], [-0.01, 0.14, 0.01, -0.2]].map(([x, y, z, t]) =>
+      rot(cyl(0.05, 0.05, 0.015, '#c88a4a', x, y, z, 16), t, 0, t)),
+    cyl(0.095, 0.095, 0.03, c, 0, 0.215, 0), sph(0.025, c, 0, 0.24, 0)),
+});
+def('teapot', {
+  name: 'Teapot', cat, size: [0.3, 0.18, 0.2], colors: [WHITE, '#4f86c6', '#f2a3b5', '#7cb77c'],
+  build: c => G(scl(sph(0.08, c, 0, 0.075, 0), 1.15, 0.9, 1.15), scl(sph(0.045, c, 0, 0.14, 0), 1, 0.5, 1), sph(0.014, c, 0, 0.165, 0),
+    rot(cyl(0.01, 0.02, 0.09, c, 0.1, 0.1, 0, 10), 0, 0, -0.9), rot(torus(0.04, 0.01, c, -0.095, 0.08, 0, Math.PI), 0, 0, Math.PI / 2)),
+});
+def('milk', {
+  name: 'Milk', cat, size: [0.08, 0.22, 0.08], colors: ['#4f86c6', '#e5735f', '#7cb77c'],
+  build: c => G(box(0.07, 0.14, 0.07, WHITE, 0, 0.07, 0, 0.005), box(0.072, 0.05, 0.072, c, 0, 0.06, 0, 0.005),
+    rot(cyl(0.0404, 0.0404, 0.07, WHITE, 0, 0.1602, 0, 3), -Math.PI / 2, 0, 0), box(0.07, 0.02, 0.006, WHITE, 0, 0.205, 0, 0)),
+});
+def('juice', {
+  name: 'Juice', cat, size: [0.08, 0.19, 0.08], colors: ['#f39c12', '#8e44ad', '#e74c3c', '#8bc34a'],
+  build: c => G(cyl(0.035, 0.035, 0.13, c, 0, 0.065, 0, 16), cyl(0.0355, 0.0355, 0.05, WHITE, 0, 0.06, 0, 16),
+    cyl(0.014, 0.035, 0.035, c, 0, 0.1475, 0, 16), cyl(0.016, 0.016, 0.018, WHITE, 0, 0.174, 0, 12)),
+});
+def('cereal', {
+  name: 'Cereal', cat, size: [0.18, 0.27, 0.06], colors: ['#f1c24b', '#e5735f', '#4f86c6', '#7cb77c'],
+  build: c => G(box(0.18, 0.27, 0.06, c, 0, 0.135, 0, 0.008), box(0.13, 0.1, 0.004, WHITE, 0, 0.13, 0.031, 0),
+    box(0.15, 0.035, 0.004, shade(c, -0.2), 0, 0.225, 0.031, 0), scl(sph(0.035, '#4f86c6', 0, 0.11, 0.033), 1, 0.5, 0.15),
+    [[-0.015, 0.135], [0.012, 0.14], [0, 0.15]].map(([x, y]) => scl(sph(0.012, '#e8b04b', x, y, 0.034), 1, 1, 0.3))),
+});
+def('apple', {
+  name: 'Apple', cat, size: [0.11, 0.12, 0.11], colors: ['#e74c3c', '#8bc34a', '#f6d04d'],
+  build: c => G(scl(sph(0.05, c, 0, 0.05, 0), 1, 0.9, 1), cyl(0.005, 0.005, 0.03, '#6b4a2b', 0, 0.1, 0, 6), scl(sph(0.015, '#5fae45', 0.015, 0.105, 0), 1.4, 0.4, 0.8)),
+});
+def('banana', {
+  name: 'Banana', cat, size: [0.16, 0.04, 0.1],
+  build: () => G(rot(torus(0.08, 0.018, '#f6d04d', -0.028, 0.018, -0.04, Math.PI * 0.6), Math.PI / 2, 0, 0), sph(0.01, '#6b4a2b', 0.052, 0.018, -0.04)),
+});
+def('watermelon', {
+  name: 'Watermelon', cat, size: [0.24, 0.12, 0.05],
+  build: () => G(halfDisc(0.12, 0.04, '#3f8f3a', 0, 0, 0), halfDisc(0.112, 0.042, '#f4f1dc', 0, 0, 0), halfDisc(0.102, 0.044, '#e8475a', 0, 0, 0),
+    [[-0.04, 0.03], [0, 0.05], [0.04, 0.03], [-0.02, 0.07], [0.02, 0.07]].map(([x, y]) => [-1, 1].map(s => scl(sph(0.007, BLACK, x, y, s * 0.022), 1, 1.4, 0.4)))),
+});
+def('carrot', {
+  name: 'Carrot', cat, size: [0.24, 0.05, 0.06],
+  build: () => G(rot(cone(0.025, 0.16, '#ee8a2d', 0, 0.025, 0), 0, 0, Math.PI / 2),
+    [-0.4, 0, 0.4].map(a => rot(cyl(0.006, 0.006, 0.08, '#5fae45', 0.12, 0.025 + a * 0.03, 0, 6), 0, 0, -Math.PI / 2 + a))),
+});
+def('cheese', {
+  name: 'Cheese', cat, size: [0.14, 0.06, 0.12],
+  build: () => G(cyl(0.08, 0.08, 0.06, '#f6c33d', 0, 0.03, 0, 3),
+    [[0, 0.02], [-0.02, -0.02], [0.025, -0.015]].map(([x, z]) => scl(sph(0.012, '#d9a520', x, 0.06, z), 1, 0.3, 1))),
 });
 
 // ---------------------------------------------------------------- Bathroom
@@ -371,6 +591,25 @@ def('toycar', {
   name: 'Toy car', cat, size: [0.3, 0.16, 0.18], colors: BRIGHT,
   build: c => G(box(0.3, 0.07, 0.16, c, 0, 0.065, 0, 0.02), box(0.16, 0.06, 0.14, shade(c, 0.15), -0.02, 0.125, 0, 0.02),
     CORNERS.map(([sx, sz]) => rot(cyl(0.035, 0.035, 0.02, '#222', sx * 0.09, 0.035, sz * 0.085, 14), Math.PI / 2, 0, 0))),
+});
+
+def('rockinghorse', {
+  name: 'Rocking horse', cat, size: [0.35, 0.85, 0.7], colors: [WHITE, '#c8945a', '#f2a3b5', '#8fb8e8'],
+  build: c => G(runner(0.7, 0.9, '#c0392b', -0.12), runner(0.7, 0.9, '#c0392b', 0.12),
+    CORNERS.map(([sx, sz]) => cyl(0.025, 0.025, 0.3, c, sx * 0.1, 0.2, sz * 0.15, 8)),
+    rot(cap(0.1, 0.3, c, 0, 0.42, 0), Math.PI / 2, 0, 0), rot(cap(0.06, 0.14, c, 0, 0.58, 0.22), 0.5, 0, 0),
+    rot(cap(0.055, 0.12, c, 0, 0.7, 0.32), 1.3, 0, 0), rot(box(0.03, 0.2, 0.06, '#6b3e22', 0, 0.64, 0.17, 0.01), 0.5, 0, 0),
+    rot(cone(0.04, 0.16, '#6b3e22', 0, 0.42, -0.27), -2.2, 0, 0), box(0.22, 0.03, 0.18, '#e5735f', 0, 0.52, 0, 0.01),
+    sph(0.012, BLACK, -0.05, 0.74, 0.34), sph(0.012, BLACK, 0.05, 0.74, 0.34),
+    cone(0.02, 0.05, c, -0.03, 0.8, 0.28, 8), cone(0.02, 0.05, c, 0.03, 0.8, 0.28, 8)),
+});
+def('robot', {
+  name: 'Toy robot', cat, size: [0.24, 0.4, 0.12], colors: ['#9fb3bd', '#e5735f', '#4f86c6', '#f1c24b'],
+  build: c => G(box(0.05, 0.1, 0.06, c, -0.04, 0.05, 0, 0.01), box(0.05, 0.1, 0.06, c, 0.04, 0.05, 0, 0.01),
+    box(0.16, 0.14, 0.1, c, 0, 0.17, 0, 0.02), box(0.08, 0.05, 0.01, glow('#7fe0ff'), 0, 0.18, 0.051, 0),
+    box(0.04, 0.11, 0.04, c, -0.1, 0.16, 0, 0.01), box(0.04, 0.11, 0.04, c, 0.1, 0.16, 0, 0.01),
+    box(0.12, 0.09, 0.09, shade(c, 0.1), 0, 0.29, 0, 0.02), sph(0.015, glow('#ffd34d'), -0.03, 0.3, 0.046), sph(0.015, glow('#ffd34d'), 0.03, 0.3, 0.046),
+    cyl(0.006, 0.006, 0.05, BLACK, 0, 0.36, 0, 6), sph(0.015, '#e5735f', 0, 0.39, 0)),
 });
 
 // ---------------------------------------------------------------- People

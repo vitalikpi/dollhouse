@@ -1,4 +1,4 @@
-// The dollhouse shell: two storeys + attic, open at the front (+z), on a plinth and lawn.
+// The dollhouse shell: three storeys + attic, open at the front (+z), on a plinth and lawn.
 // Units are roughly metres. Floors are tagged `userData.support` so items can be placed on them.
 import * as THREE from 'three';
 import { tex, rep } from './textures.js';
@@ -9,8 +9,12 @@ export const Z1 = 3.0;   // open front edge
 
 // x0/x1 are the placement bounds; lamp is [x, z, ceilingY?].
 export const ROOMS = [
-  { id: 'attic', name: 'Attic', x0: -3.9, x1: 3.9, y: 6.0, h: 2.6, lamp: [0, 0.3, 8.25] },
-  { id: 'bedroom', name: 'Bedroom', x0: -4.9, x1: 0.4, y: 3.0, h: 2.8, lamp: [-2.2, 0.8] },
+  { id: 'boy1', name: '💙 Boys 1', x0: -3.8, x1: -0.2, y: 9.0, h: 2.6, lamp: [-2.0, 0.3, 10.5] },
+  { id: 'boy2', name: '💙 Boys 2', x0: 0.2, x1: 3.8, y: 9.0, h: 2.6, lamp: [2.0, 0.3, 10.5] },
+  { id: 'girl1', name: '🩷 Girls 1', x0: -4.9, x1: -1.75, y: 6.0, h: 2.8, lamp: [-3.3, 0.6] },
+  { id: 'girl2', name: '🩷 Girls 2', x0: -1.55, x1: 1.55, y: 6.0, h: 2.8, lamp: [0, 0.6] },
+  { id: 'girl3', name: '🩷 Girls 3', x0: 1.75, x1: 4.9, y: 6.0, h: 2.8, lamp: [3.3, 0.6] },
+  { id: 'parents', name: '💛 Parents', x0: -4.9, x1: 0.4, y: 3.0, h: 2.8, lamp: [-2.2, 0.8] },
   { id: 'bathroom', name: 'Bathroom', x0: 0.6, x1: 4.9, y: 3.0, h: 2.8, lamp: [2.75, 0.6] },
   { id: 'living', name: 'Living room', x0: -4.9, x1: 0.9, y: 0, h: 2.8, lamp: [-2.0, 0.8] },
   { id: 'kitchen', name: 'Kitchen', x0: 1.1, x1: 4.9, y: 0, h: 2.8, lamp: [3.0, 0.6] },
@@ -33,10 +37,13 @@ export function findRoom(p) {
 const WINDOWS = [
   [-4.3, 1.0, -3.1, 2.2], [2.4, 1.3, 3.8, 2.2],
   [-4.2, 4.0, -3.0, 5.2], [2.3, 4.3, 3.5, 5.2],
-  [-0.5, 6.6, 0.5, 7.4],
+  [-3.9, 7.0, -2.7, 8.2], [-0.6, 7.0, 0.6, 8.2], [2.7, 7.0, 3.9, 8.2],
+  [-2.8, 9.35, -1.8, 10.0], [1.8, 9.35, 2.8, 10.0],
 ];
-// Staircase in the living room, rising towards −x into a hole in the bedroom floor.
+// Staircase in the living room, rising towards −x into a hole in the parents' bedroom floor.
 const STAIR = { x0: -2.6, x1: 0.4, z0: -2.9, z1: -2.0, steps: 10, rise: 0.3 };
+// Underside of the roof above the attic floor.
+const roofY = x => 11.56 - 0.52 * Math.abs(x);
 
 const v2 = ([x, y]) => new THREE.Vector2(x, y);
 const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
@@ -98,15 +105,16 @@ export function buildHouse() {
   }
 
   // ---------- shell ----------
-  add(new THREE.Mesh(extrude(shapeFrom(rect(-5.1, 0, 5.1, 6.0), winHoles(-5.1, 5.1, 0, 6.0)), 0.2), EXT)).position.z = -3.1;
-  add(new THREE.Mesh(extrude(shapeFrom([[-5.1, 6.0], [5.1, 6.0], [0, 8.75]], winHoles(-5, 5, 6, 9)), 0.2), EXT)).position.z = -3.1;
-  add(box(0.2, 6.0, 6.1, EXT, -5.0, 3.0, -0.05, 0));
-  add(box(0.2, 6.0, 6.1, EXT, 5.0, 3.0, -0.05, 0));
+  add(new THREE.Mesh(extrude(shapeFrom(rect(-5.1, 0, 5.1, 9.0), winHoles(-5.1, 5.1, 0, 9.0)), 0.2), EXT)).position.z = -3.1;
+  add(new THREE.Mesh(extrude(shapeFrom([[-5.1, 9.0], [5.1, 9.0], [0, 11.75]], winHoles(-5, 5, 9, 12)), 0.2), EXT)).position.z = -3.1;
+  add(box(0.2, 9.0, 6.1, EXT, -5.0, 4.5, -0.05, 0));
+  add(box(0.2, 9.0, 6.1, EXT, 5.0, 4.5, -0.05, 0));
 
   const slab1 = add(new THREE.Mesh(extrude(shapeFrom(rect(-5.1, -3.0, 5.1, 3.1), [[STAIR.x0, -STAIR.z1, STAIR.x1, -STAIR.z0]]), 0.2), SLAB));
   slab1.rotation.x = -Math.PI / 2;
   slab1.position.y = 2.8;
   add(box(10.2, 0.2, 6.1, SLAB, 0, 5.9, -0.05, 0));
+  add(box(10.2, 0.2, 6.1, SLAB, 0, 8.9, -0.05, 0));
 
   // Partition walls with doorways.
   add(box(0.2, 2.8, 1.3, EXT, 1.0, 1.4, -2.25, 0));
@@ -115,30 +123,59 @@ export function buildHouse() {
   add(box(0.2, 2.8, 2.3, EXT, 0.5, 4.4, -1.75, 0));
   add(box(0.2, 2.8, 2.6, EXT, 0.5, 4.4, 1.7, 0));
   add(box(0.2, 0.7, 1.0, EXT, 0.5, 5.45, -0.1, 0));
+  for (const x of [-1.65, 1.65]) {
+    add(box(0.2, 2.8, 2.3, EXT, x, 7.4, -1.75, 0));
+    add(box(0.2, 2.8, 2.6, EXT, x, 7.4, 1.7, 0));
+    add(box(0.2, 0.7, 1.0, EXT, x, 8.45, -0.1, 0));
+  }
+  add(box(0.2, 2.6, 2.3, EXT, 0, 10.3, -1.75, 0));
+  add(box(0.2, 2.6, 2.6, EXT, 0, 10.3, 1.7, 0));
+  add(box(0.2, 0.5, 1.0, EXT, 0, 11.35, -0.1, 0));
 
   // White trim around the open front.
   add(box(10.44, 0.24, 0.06, TRIM, 0, 2.9, 3.03, 0));
   add(box(10.44, 0.24, 0.06, TRIM, 0, 5.9, 3.03, 0));
-  for (const x of [-5.0, 5.0]) add(box(0.24, 6.0, 0.06, TRIM, x, 3.0, 3.03, 0));
+  add(box(10.44, 0.24, 0.06, TRIM, 0, 8.9, 3.03, 0));
+  for (const x of [-5.0, 5.0]) add(box(0.24, 9.0, 0.06, TRIM, x, 4.5, 3.03, 0));
   add(box(0.24, 2.8, 0.06, TRIM, 1.0, 1.4, 3.03, 0));
   add(box(0.24, 2.8, 0.06, TRIM, 0.5, 4.4, 3.03, 0));
+  for (const x of [-1.65, 1.65]) add(box(0.24, 2.8, 0.06, TRIM, x, 7.4, 3.03, 0));
+  add(box(0.24, 2.6, 0.06, TRIM, 0, 10.3, 3.03, 0));
 
   // ---------- rooms ----------
   const W = {
-    living: surface(tex.stripes('#fff4cf', '#fbe6a5', 0.5)),
+    living: surface(tex.stripes('#fdf0e6', '#f7e0cf', 0.5)),
     kitchen: surface(tex.tiles('#eef8e4', '#cfe6bf', 0.3)),
-    bedroom: surface(tex.dots('#fde6ee', '#f6b8cb', 0.35)),
+    parents: surface(tex.stripes('#fff4c8', '#fbe49a', 0.5)),
     bathroom: surface(tex.tiles('#dff4f7', '#ffffff', 0.25)),
-    attic: surface(tex.planks('#e2c29b', '#d3ae84', 0.8, true)),
+    girl1: surface(tex.hearts('#fde6ee', '#f49ab5', 0.4)),
+    girl2: surface(tex.stripes('#fde3ec', '#f9c9da', 0.4)),
+    girl3: surface(tex.dots('#ffe9f2', '#f7a8c4', 0.3)),
+    boy1: surface(tex.stars('#e2efff', '#8fb8e8', 0.45)),
+    boy2: surface(tex.stripes('#e4f0fb', '#c9def5', 0.4)),
   };
   const F = {
     living: surface(tex.planks('#b9824f', '#a8733f', 1.2)),
     kitchen: surface(tex.checker('#f4f4f4', '#3d3d3d', 0.6)),
-    bedroom: surface(tex.dots('#d9a0b4', '#cf93a8', 0.12)),
+    parents: surface(tex.planks('#d6a865', '#c99a58', 1.2)),
     bathroom: surface(tex.checker('#ffffff', '#a6d6de', 0.4)),
-    attic: surface(tex.planks('#a77b4f', '#9a6f45', 1.0)),
+    girl1: surface(tex.dots('#e8a9bf', '#de9bb2', 0.12)),
+    girl2: surface(tex.planks('#ecc0cf', '#e2b1c2', 1.0)),
+    girl3: surface(tex.checker('#fbd3e0', '#f5bcd0', 0.5)),
+    boy1: surface(tex.planks('#a9c4e0', '#9bb8d6', 1.0)),
+    boy2: surface(tex.dots('#9fbbe0', '#93b0d6', 0.12)),
   };
   const support = room => ({ support: { room } });
+  // A rectangular room; doorL/doorR are the [z0, z1] spans of doorways in its side walls.
+  const boxRoom = (id, { doorL, doorR } = {}) => {
+    const { x0, x1, y, h } = ROOM_BY_ID[id], y1 = y + h;
+    plane(rect(x0, y, x1, y1), winHoles(x0, x1, y, y1), W[id], at.back(Z0 + e));
+    plane(doorL ? door(-Z1, -Z0, y, y1, -doorL[1], -doorL[0], y + 2.1) : rect(-Z1, y, -Z0, y1), [], W[id], at.left(x0 + e));
+    plane(doorR ? door(Z0, Z1, y, y1, doorR[0], doorR[1], y + 2.1) : rect(Z0, y, Z1, y1), [], W[id], at.right(x1 - e));
+    plane(rect(x0, -Z1, x1, -Z0), [], F[id], at.floor(y + e), support(id));
+    plane(rect(x0, Z0, x1, Z1), [], CEIL, at.ceil(y1 - e));
+  };
+  const DOOR = [-0.6, 0.4];
 
   // Living room (with the stair hole in its ceiling)
   plane(rect(-4.9, 0, 0.9, 2.8), winHoles(-4.9, 0.9, 0, 2.8), W.living, at.back(Z0 + e));
@@ -147,30 +184,30 @@ export function buildHouse() {
   plane(rect(-4.9, -Z1, 0.9, -Z0), [], F.living, at.floor(e), support('living'));
   plane([[-4.9, Z0], [STAIR.x0, Z0], [STAIR.x0, STAIR.z1], [STAIR.x1, STAIR.z1], [STAIR.x1, Z0], [0.9, Z0], [0.9, Z1], [-4.9, Z1]], [], CEIL, at.ceil(2.8 - e));
 
-  // Kitchen
-  plane(rect(1.1, 0, 4.9, 2.8), winHoles(1.1, 4.9, 0, 2.8), W.kitchen, at.back(Z0 + e));
-  plane(door(-Z1, -Z0, 0, 2.8, 0.6, 1.6, 2.1), [], W.kitchen, at.left(1.1 + e));
-  plane(rect(Z0, 0, Z1, 2.8), [], W.kitchen, at.right(4.9 - e));
-  plane(rect(1.1, -Z1, 4.9, -Z0), [], F.kitchen, at.floor(e), support('kitchen'));
-  plane(rect(1.1, Z0, 4.9, Z1), [], CEIL, at.ceil(2.8 - e));
+  boxRoom('kitchen', { doorL: [-1.6, -0.6] });
 
-  // Bedroom (floor has the stair hole cut out of its back-right corner)
-  plane(rect(-4.9, 3.0, 0.4, 5.8), winHoles(-4.9, 0.4, 3.0, 5.8), W.bedroom, at.back(Z0 + e));
-  plane(rect(-Z1, 3.0, -Z0, 5.8), [], W.bedroom, at.left(-4.9 + e));
-  plane(door(Z0, Z1, 3.0, 5.8, -0.6, 0.4, 5.1), [], W.bedroom, at.right(0.4 - e));
-  plane([[-4.9, -Z1], [0.4, -Z1], [0.4, -STAIR.z1], [STAIR.x0, -STAIR.z1], [STAIR.x0, -Z0], [-4.9, -Z0]], [], F.bedroom, at.floor(3.0 + e), support('bedroom'));
+  // Parents' bedroom (floor has the stair hole cut out of its back-right corner)
+  plane(rect(-4.9, 3.0, 0.4, 5.8), winHoles(-4.9, 0.4, 3.0, 5.8), W.parents, at.back(Z0 + e));
+  plane(rect(-Z1, 3.0, -Z0, 5.8), [], W.parents, at.left(-4.9 + e));
+  plane(door(Z0, Z1, 3.0, 5.8, -0.6, 0.4, 5.1), [], W.parents, at.right(0.4 - e));
+  plane([[-4.9, -Z1], [0.4, -Z1], [0.4, -STAIR.z1], [STAIR.x0, -STAIR.z1], [STAIR.x0, -Z0], [-4.9, -Z0]], [], F.parents, at.floor(3.0 + e), support('parents'));
   plane(rect(-4.9, Z0, 0.4, Z1), [], CEIL, at.ceil(5.8 - e));
 
-  // Bathroom
-  plane(rect(0.6, 3.0, 4.9, 5.8), winHoles(0.6, 4.9, 3.0, 5.8), W.bathroom, at.back(Z0 + e));
-  plane(door(-Z1, -Z0, 3.0, 5.8, -0.4, 0.6, 5.1), [], W.bathroom, at.left(0.6 + e));
-  plane(rect(Z0, 3.0, Z1, 5.8), [], W.bathroom, at.right(4.9 - e));
-  plane(rect(0.6, -Z1, 4.9, -Z0), [], F.bathroom, at.floor(3.0 + e), support('bathroom'));
-  plane(rect(0.6, Z0, 4.9, Z1), [], CEIL, at.ceil(5.8 - e));
+  boxRoom('bathroom', { doorL: DOOR });
 
-  // Attic
-  plane([[-4.92, 6.0], [4.92, 6.0], [0, 8.56]], winHoles(-5, 5, 6, 9), W.attic, at.back(Z0 + e));
-  plane(rect(-4.95, -Z1, 4.95, -Z0), [], F.attic, at.floor(6.0 + e), support('attic'));
+  // Girls' floor: three rooms in a row
+  boxRoom('girl1', { doorR: DOOR });
+  boxRoom('girl2', { doorL: DOOR, doorR: DOOR });
+  boxRoom('girl3', { doorL: DOOR });
+
+  // Boys' attic rooms, either side of a central wall under the sloping roof
+  for (const [id, s] of [['boy1', -1], ['boy2', 1]]) {
+    const xi = s * 0.1, xo = s * 4.92, [a, b] = s < 0 ? [xo, xi] : [xi, xo];
+    plane([[a, 9.0], [b, 9.0], [xi, roofY(xi)]], winHoles(a, b, 9, 12), W[id], at.back(Z0 + e));
+    plane(rect(a, -Z1, b, -Z0), [], F[id], at.floor(9.0 + e), support(id));
+    if (s < 0) plane(door(Z0, Z1, 9.0, 11.5, DOOR[0], DOOR[1], 11.1), [], W[id], at.right(xi - e));
+    else plane(door(-Z1, -Z0, 9.0, 11.5, -DOOR[1], -DOOR[0], 11.1), [], W[id], at.left(xi + e));
+  }
 
   // ---------- stairs ----------
   const STEP = mat('#d9a877'), depth = STAIR.z1 - STAIR.z0, zc = (STAIR.z0 + STAIR.z1) / 2;
@@ -201,7 +238,7 @@ export function buildHouse() {
   }
 
   // ---------- roof ----------
-  // Inner roof line runs from (±5.0, 6.0) up to the ridge at (0, 8.6), overhanging to ±5.6.
+  // Inner roof line runs from (±5.0, 9.0) up to the ridge at (0, 11.6), overhanging to ±5.6.
   const th = Math.atan2(2.6, 5.0), L = 5.6 / Math.cos(th);
   const roofMats = [
     EXT, EXT,
@@ -211,11 +248,11 @@ export function buildHouse() {
   ];
   for (const s of [-1, 1]) {
     const m = add(new THREE.Mesh(new THREE.BoxGeometry(L, 0.2, 6.6), roofMats));
-    m.position.set(s * (2.8 + 0.1 * Math.sin(th)), 6.0 + 2.2 * Math.tan(th) + 0.1 * Math.cos(th), 0);
+    m.position.set(s * (2.8 + 0.1 * Math.sin(th)), 9.0 + 2.2 * Math.tan(th) + 0.1 * Math.cos(th), 0);
     m.rotation.z = -s * th;
   }
-  add(cyl(0.13, 0.13, 6.7, '#9e3f2e', 0, 8.78, 0, 16)).rotation.x = Math.PI / 2;
-  add(box(0.6, 2.3, 0.6, '#b5523c', 3.0, 8.5, -1.4, 0.02));
+  add(cyl(0.13, 0.13, 6.7, '#9e3f2e', 0, 11.78, 0, 16)).rotation.x = Math.PI / 2;
+  add(box(0.6, 2.3, 0.6, '#b5523c', 3.0, 11.5, -1.4, 0.02));
 
   return { group: g };
 }

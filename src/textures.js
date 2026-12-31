@@ -36,6 +36,33 @@ export const tex = {
     }
   }, tile),
 
+  hearts: (bg, fg, tile = 0.4) => make(128, (g, s) => {
+    g.fillStyle = bg; g.fillRect(0, 0, s, s);
+    g.fillStyle = fg;
+    for (const [x, y] of [[0.25, 0.25], [0.75, 0.75]]) {
+      const cx = x * s, cy = y * s, r = s * 0.06;
+      g.beginPath();
+      g.arc(cx - r, cy - r * 0.3, r, Math.PI, 0);
+      g.arc(cx + r, cy - r * 0.3, r, Math.PI, 0);
+      g.lineTo(cx, cy + r * 1.8);
+      g.closePath();
+      g.fill();
+    }
+  }, tile),
+
+  stars: (bg, fg, tile = 0.4) => make(128, (g, s) => {
+    g.fillStyle = bg; g.fillRect(0, 0, s, s);
+    g.fillStyle = fg;
+    for (const [x, y] of [[0.25, 0.25], [0.75, 0.75]]) {
+      g.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const a = -Math.PI / 2 + (i * Math.PI) / 5, r = s * (i % 2 ? 0.045 : 0.11);
+        g.lineTo(x * s + r * Math.cos(a), y * s + r * Math.sin(a));
+      }
+      g.fill();
+    }
+  }, tile),
+
   tiles: (bg, line, tile = 0.3) => make(128, (g, s) => {
     g.fillStyle = line; g.fillRect(0, 0, s, s);
     g.fillStyle = bg; g.fillRect(s * 0.04, s * 0.04, s * 0.92, s * 0.92);

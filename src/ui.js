@@ -5,7 +5,7 @@ import { PRESETS, SKINS, HAIRS } from './figures.js';
 import { ROOMS } from './house.js';
 
 const $ = s => document.querySelector(s);
-const ICON = { Furniture: '🛋️', Kitchen: '🍳', Bathroom: '🛁', 'Decor & toys': '🧸', People: '🧍', Pets: '🐶', Garden: '🌳' };
+const ICON = { Furniture: '🛋️', Kitchen: '🍳', Food: '🍕', Bathroom: '🛁', 'Decor & toys': '🧸', People: '🧍', Pets: '🐶', Garden: '🌳' };
 const POSES = [['stand', 'Stand'], ['sit', 'Sit'], ['lie', 'Lie down'], ['wave', 'Wave']];
 const TAB_KEY = 'dollhouse3d-tab', HELP_KEY = 'dollhouse3d-help-seen';
 

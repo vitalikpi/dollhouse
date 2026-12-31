@@ -1,0 +1,194 @@
+// HTML around the 3D view: catalogue, top bar, room buttons, selected-item panel, keyboard shortcuts.
+import * as THREE from 'three';
+import { ITEMS, CATEGORIES, createItem } from './catalog.js';
+import { PRESETS, SKINS, HAIRS } from './figures.js';
+import { ROOMS } from './house.js';
+
+const $ = s => document.querySelector(s);
+const ICON = { Furniture: '🛋️', Kitchen: '🍳', Bathroom: '🛁', 'Decor & toys': '🧸', People: '🧍', Pets: '🐶', Garden: '🌳' };
+const POSES = [['stand', 'Stand'], ['sit', 'Sit'], ['lie', 'Lie down'], ['wave', 'Wave']];
+const TAB_KEY = 'dollhouse3d-tab', HELP_KEY = 'dollhouse3d-help-seen';
+
+const store = {
+  get: k => { try { return localStorage.getItem(k); } catch { return null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* ignore */ } },
+};
+
+export function createUI(world) {
+  const { interaction: ix, state, lighting } = world;
+
+  // ---------- catalogue ----------
+  const tabsEl = $('#tabs'), grid = $('#grid'), thumbs = {};
+  let tab = CATEGORIES.includes(store.get(TAB_KEY)) ? store.get(TAB_KEY) : CATEGORIES[0];
+
+  function renderTabs() {
+    tabsEl.innerHTML = CATEGORIES.map(c => `<button class="${c === tab ? 'on' : ''}" data-tab="${c}">${ICON[c]} ${c}</button>`).join('');
+  }
+  const thumbHtml = id => (thumbs[id] ? `<img src="${thumbs[id]}" alt="" draggable="false">` : '');
+  function renderGrid() {
+    grid.innerHTML = Object.values(ITEMS).filter(d => d.cat === tab)
+      .map(d => `<div class="tile" data-id="${d.id}" title="Drag into the house, or click to add"><div class="thumb">${thumbHtml(d.id)}</div><span>${d.name}</span></div>`)
+      .join('');
+  }
+  tabsEl.addEventListener('click', e => {
+    const b = e.target.closest('[data-tab]');
+    if (!b) return;
+    tab = b.dataset.tab;
+    store.set(TAB_KEY, tab);
+    renderTabs();
+    renderGrid();
+  });
+  grid.addEventListener('pointerdown', e => {
+    const t = e.target.closest('.tile');
+    if (!t || e.button !== 0) return;
+    e.preventDefault();
+    ix.beginNew(t.dataset.id, e);
+  });
+
+  // Thumbnails are rendered once with a small offscreen renderer, current tab first.
+  async function makeThumbs() {
+    const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+    r.setSize(112, 112);
+    r.toneMapping = THREE.ACESFilmicToneMapping;
+    const sc = new THREE.Scene();
+    sc.add(new THREE.HemisphereLight('#ffffff', '#b59a72', 2.2));
+    const dl = new THREE.DirectionalLight('#ffffff', 2.2);
+    dl.position.set(2, 4, 3);
+    sc.add(dl);
+    const cam = new THREE.PerspectiveCamera(28, 1, 0.01, 100);
+    const bbox = new THREE.Box3(), c = new THREE.Vector3(), s = new THREE.Vector3();
+    const dir = new THREE.Vector3(0.6, 0.5, 1).normalize();
+    const ids = Object.values(ITEMS).sort((a, b) => (a.cat === tab ? 0 : 1) - (b.cat === tab ? 0 : 1)).map(d => d.id);
+    for (let i = 0; i < ids.length; i++) {
+      const id = ids[i], o = createItem({ type: id });
+      sc.add(o);
+      o.updateMatrixWorld(true);
+      bbox.makeEmpty();
+      o.traverse(m => { if (m.isMesh && !m.userData.surface) bbox.expandByObject(m); });
+      bbox.getCenter(c);
+      bbox.getSize(s);
+      cam.position.copy(c).addScaledVector(dir, (s.length() / 2) / Math.sin(THREE.MathUtils.degToRad(14)));
+      cam.lookAt(c);
+      r.render(sc, cam);
+      thumbs[id] = r.domElement.toDataURL('image/png');
+      sc.remove(o);
+      const slot = grid.querySelector(`.tile[data-id="${id}"] .thumb`);
+      if (slot) slot.innerHTML = thumbHtml(id);
+      if (i % 6 === 5) await new Promise(res => setTimeout(res));
+    }
+    r.dispose();
+    r.forceContextLoss();
+  }
+
+  // ---------- top bar ----------
+  const toggleNight = () => lighting.setNight(!lighting.night);
+  const act = {
+    undo: () => state.undo(),
+    night: toggleNight,
+    clear: () => state.clear(),
+    save: () => {
+      const blob = new Blob([JSON.stringify(state.exportData(), null, 1)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'dollhouse.json';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    },
+    open: () => $('#file').click(),
+    help: () => { $('#help').hidden = !$('#help').hidden; },
+  };
+  $('#topbar').addEventListener('click', e => {
+    const b = e.target.closest('[data-act]');
+    if (b && !b.disabled) act[b.dataset.act]();
+  });
+  $('#file').addEventListener('change', async e => {
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    try { state.load(JSON.parse(await f.text())); } catch { alert("That file doesn't look like a dollhouse save."); }
+  });
+  $('#help').addEventListener('click', e => {
+    if (e.target.closest('[data-close]')) { $('#help').hidden = true; store.set(HELP_KEY, '1'); }
+  });
+  if (!store.get(HELP_KEY)) $('#help').hidden = false;
+
+  // ---------- rooms bar ----------
+  const roomsEl = $('#rooms');
+  roomsEl.innerHTML = `<button data-focus="house">🏠 Whole house</button>`
+    + ROOMS.map((r, i) => `<span class="room"><button data-focus="${r.id}" title="Key ${i + 1}">${r.name}</button><button class="bulb" data-lamp="${r.id}" title="Light on/off">💡</button></span>`).join('')
+    + `<button data-focus="garden">🌳 Garden</button>`;
+  const markFocus = () => {
+    for (const b of roomsEl.querySelectorAll('[data-focus]')) b.classList.toggle('on', b.dataset.focus === world.focusRoom);
+  };
+  const focus = id => { world.focus(id); markFocus(); };
+  roomsEl.addEventListener('click', e => {
+    const f = e.target.closest('[data-focus]');
+    if (f) focus(f.dataset.focus);
+    const l = e.target.closest('[data-lamp]');
+    if (l) lighting.toggleLamp(l.dataset.lamp);
+  });
+
+  function refresh() {
+    $('[data-act=undo]').disabled = !state.canUndo;
+    $('[data-act=night]').textContent = lighting.night ? '☀️ Day' : '🌙 Night';
+    for (const b of roomsEl.querySelectorAll('[data-lamp]')) b.classList.toggle('lit', !!lighting.lamps[b.dataset.lamp]);
+  }
+  state.onChange(refresh);
+  lighting.onChange(refresh);
+
+  // ---------- selected item panel ----------
+  const panel = $('#selpanel');
+  const swatches = (label, list, cur, key) =>
+    `<div class="sp-label">${label}</div><div class="sw">${list.map(c => `<button class="swatch${c === cur ? ' on' : ''}" style="background:${c}" data-k="${key}" data-c="${c}" title="${c}"></button>`).join('')}</div>`;
+
+  function renderPanel(o) {
+    if (!o) { panel.hidden = true; return; }
+    const u = o.userData, d = u.def;
+    let h = `<div class="sp-head"><b>${d.name}</b><button data-a="close" title="Deselect (Esc)">✕</button></div>
+      <div class="sp-row">
+        <button data-a="rotL" title="Rotate left (Shift+R)">⟲</button><button data-a="rotR" title="Rotate right (R)">⟳</button>
+        <button data-a="dup" title="Duplicate (D)">⧉ Copy</button><button data-a="del" class="danger" title="Delete (Backspace)">🗑 Delete</button>
+      </div>`;
+    if (u.ctl) {
+      const p = PRESETS[d.figure];
+      h += `<div class="sp-label">Pose</div><div class="sp-row">${POSES.map(([k, l]) => `<button data-pose="${k}" class="${u.pose === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+      h += swatches('Clothes', d.colors, u.color, 'color');
+      h += swatches('Skin', SKINS, u.opts?.skin ?? p.skin, 'skin');
+      h += swatches('Hair', HAIRS, u.opts?.hairColor ?? p.hairColor, 'hairColor');
+    } else if (d.colors.length > 1) {
+      h += swatches('Colour', d.colors, u.color, 'color');
+    }
+    panel.innerHTML = h;
+    panel.hidden = false;
+  }
+  panel.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.a) ({ close: () => ix.select(null), rotL: () => ix.rotate(45), rotR: () => ix.rotate(-45), dup: ix.duplicate, del: ix.remove })[b.dataset.a]();
+    else if (b.dataset.pose) ix.setPose(b.dataset.pose);
+    else if (b.dataset.k === 'color') ix.rebuild({ color: b.dataset.c });
+    else if (b.dataset.k) ix.rebuild({ opts: { [b.dataset.k]: b.dataset.c } });
+  });
+  ix.onSelect(renderPanel);
+
+  // ---------- keyboard ----------
+  addEventListener('keydown', e => {
+    if (e.target.closest?.('input, textarea')) return;
+    const k = e.key, mod = e.metaKey || e.ctrlKey;
+    if (mod && k.toLowerCase() === 'z') { e.preventDefault(); state.undo(); return; }
+    if (mod || e.altKey) return;
+    const keys = {
+      Backspace: ix.remove, Delete: ix.remove, Escape: () => ix.select(null),
+      r: () => ix.rotate(-45), R: () => ix.rotate(45), d: ix.duplicate, n: toggleNight,
+      0: () => focus('house'),
+    };
+    ROOMS.forEach((r, i) => { keys[i + 1] = () => focus(r.id); });
+    if (keys[k]) { e.preventDefault(); keys[k](); }
+  });
+
+  renderTabs();
+  renderGrid();
+  markFocus();
+  refresh();
+  makeThumbs();
+}

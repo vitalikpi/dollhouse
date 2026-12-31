@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dollhouse</title>
+</head>
+<body>
+  <header id="topbar">
+    <h1>🏠 Dollhouse</h1>
+    <button data-act="undo" title="Undo (⌘Z / Ctrl+Z)">↶ Undo</button>
+    <button data-act="night" title="Day / night (N)">🌙 Night</button>
+    <span class="spacer"></span>
+    <button data-act="clear" title="Remove everything (can be undone)">🧹 Clear</button>
+    <button data-act="save" title="Download this scene as a file">💾 Save file</button>
+    <button data-act="open" title="Load a scene file">📂 Open file</button>
+    <input type="file" id="file" accept=".json,application/json" hidden />
+    <button data-act="help" title="How to play">?</button>
+  </header>
+  <main>
+    <aside id="catalog">
+      <div id="tabs"></div>
+      <div id="grid"></div>
+      <div class="remove-hint">🗑 Drop here to remove</div>
+    </aside>
+    <div id="view">
+      <div id="rooms"></div>
+      <div id="selpanel" hidden></div>
+      <div id="help" hidden>
+        <h2>How to play</h2>
+        <ul>
+          <li><b>Add things:</b> drag from the left panel into the house, or click a tile to drop it into the room you're looking at.</li>
+          <li><b>Move:</b> drag anything. Drop it on tables, shelves, beds or counters to stack it; whatever is on top moves with it.</li>
+          <li><b>People:</b> drop them on chairs, sofas, beds, benches or the bath to sit or lie down. Pick other poses and colours in the panel on the right.</li>
+          <li><b>Remove:</b> drag back to the left panel, or press <kbd>Backspace</kbd>.</li>
+          <li><b>Keys:</b> <kbd>R</kbd> rotate · <kbd>D</kbd> copy · <kbd>⌘Z</kbd> undo · <kbd>Shift</kbd>+scroll rotate · <kbd>N</kbd> night · <kbd>1</kbd>–<kbd>5</kbd> rooms · <kbd>0</kbd> whole house</li>
+          <li><b>Camera:</b> drag empty space to turn, scroll to zoom, right-drag to pan.</li>
+          <li><b>Lights:</b> click a ceiling lamp (or 💡 below) to switch it on, best at night.</li>
+        </ul>
+        <button data-close>Got it</button>
+      </div>
+    </div>
+  </main>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

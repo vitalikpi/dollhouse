@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import { ITEMS, CATEGORIES, createItem } from './catalog.js';
 import { PRESETS, SKINS, HAIRS } from './figures.js';
-import { ROOMS } from './house.js';
+import { ROOMS, ROOM_BY_ID } from './house.js';
+import { PATTERNS, PALETTE, previewUrl } from './decor.js';
 import { SEASONS } from './lighting.js';
 
 const $ = s => document.querySelector(s);
@@ -204,9 +205,28 @@ export function createUI(world) {
     panel.innerHTML = h;
     panel.hidden = false;
   }
+  // Decorating panel: pattern and colour for the walls or floor of the room that was tapped.
+  let paint = null;
+  function renderPaint(t) {
+    paint = t;
+    const st = world.decor.styles[t.room][t.part];
+    panel.innerHTML = `<div class="sp-head"><b>🎨 ${ROOM_BY_ID[t.room].name}</b><button data-a="close" title="Close (Esc)">✕</button></div>
+      <div class="sp-row">${[['wall', '🧱 Walls'], ['floor', '🟫 Floor']].map(([k, l]) => `<button data-part="${k}" class="${t.part === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <div class="sp-label">Pattern</div><div class="sw">${PATTERNS[t.part].map(([p, l]) =>
+        `<button class="pat${p === st.p ? ' on' : ''}" data-pat="${p}" title="${l}" style="background-image:url(${previewUrl(t.part, p, st.a)})"></button>`).join('')}</div>
+      ${swatches('Colour', PALETTE[t.part], st.a, 'paint')}`;
+    panel.hidden = false;
+  }
+  ix.onPaint(renderPaint);
+
   panel.addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
+    if (paint && !ix.selected) {
+      if (b.dataset.part) return renderPaint({ ...paint, part: b.dataset.part });
+      if (b.dataset.pat) { world.decor.set(paint.room, paint.part, { p: b.dataset.pat }); return renderPaint(paint); }
+      if (b.dataset.k === 'paint') { world.decor.set(paint.room, paint.part, { a: b.dataset.c }); return renderPaint(paint); }
+    }
     if (b.dataset.a) ({ close: () => ix.select(null), rotL: () => ix.rotate(45), rotR: () => ix.rotate(-45), dup: ix.duplicate, del: ix.remove })[b.dataset.a]();
     else if (b.dataset.pose) ix.setPose(b.dataset.pose);
     else if (b.dataset.k === 'color') ix.rebuild({ color: b.dataset.c });

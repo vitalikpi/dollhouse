@@ -114,7 +114,7 @@ export function createState(world) {
 
   function persist() {
     try {
-      localStorage.setItem(KEY, JSON.stringify({ v: 1, items: JSON.parse(current), lamps: world.lighting.lamps, night: world.lighting.night, season: world.lighting.season }));
+      localStorage.setItem(KEY, JSON.stringify({ v: 1, items: JSON.parse(current), lamps: world.lighting.lamps, night: world.lighting.night, season: world.lighting.season, decor: world.decor.styles }));
     } catch { /* storage full or unavailable: the scene still works, it just isn't remembered */ }
   }
   const emit = () => { for (const f of listeners) f(); };
@@ -152,7 +152,7 @@ export function createState(world) {
     revert() { restore(JSON.parse(current)); },
     clear() { world.interaction.select(null); restore([]); api.commit(); },
     exportData() {
-      return { v: 1, items: JSON.parse(current), lamps: world.lighting.lamps, night: world.lighting.night, season: world.lighting.season };
+      return { v: 1, items: JSON.parse(current), lamps: world.lighting.lamps, night: world.lighting.night, season: world.lighting.season, decor: world.decor.styles };
     },
     load(data) {
       if (!Array.isArray(data?.items)) throw new Error('not a dollhouse file');
@@ -161,6 +161,7 @@ export function createState(world) {
       world.lighting.setLamps(data.lamps);
       world.lighting.setNight(!!data.night);
       world.lighting.setSeason(data.season);
+      world.decor.load(data.decor);
       api.commit();
     },
     init() {
@@ -171,6 +172,7 @@ export function createState(world) {
         world.lighting.setLamps(saved.lamps);
         world.lighting.setNight(!!saved.night);
         world.lighting.setSeason(saved.season);
+        world.decor.load(saved.decor);
       } else {
         restore(STARTER);
       }

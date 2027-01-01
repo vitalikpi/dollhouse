@@ -23,6 +23,8 @@ export function rep(t, x, y) {
 }
 
 export const tex = {
+  plain: a => make(8, (g, s) => { g.fillStyle = a; g.fillRect(0, 0, s, s); }, 1),
+
   stripes: (a, b, tile = 0.5) => make(64, (g, s) => {
     g.fillStyle = a; g.fillRect(0, 0, s, s);
     g.fillStyle = b; g.fillRect(0, 0, s / 2, s);

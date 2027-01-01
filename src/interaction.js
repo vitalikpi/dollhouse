@@ -18,7 +18,7 @@ export function createInteraction(world) {
   const ray = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
   const v = new THREE.Vector3(), n = new THREE.Vector3();
-  const listeners = [];
+  const listeners = [], paintListeners = [];
   let selected = null, drag = null;
 
   const ring = new THREE.Mesh(
@@ -41,13 +41,14 @@ export function createInteraction(world) {
     return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
   }
 
-  // What's under the pointer: an item, a lamp, or nothing (house parts block the view).
+  // What's under the pointer: an item, a lamp, a room's wall or floor, or nothing (other house parts block the view).
   function pick() {
     ray.setFromCamera(ndc, camera);
     for (const h of ray.intersectObjects([house.group, itemRoot, world.lighting.lampGroup], true)) {
       const ud = h.object.userData;
       if (ud.surface || ud.ignore) continue;
       if (ud.lampRoom) return { lamp: ud.lampRoom };
+      if (ud.paint) return { paint: ud.paint };
       const it = ownerItem(h.object);
       return it ? { item: it } : null;
     }
@@ -208,9 +209,13 @@ export function createInteraction(world) {
       return;
     }
     if (!p?.item) {
-      // Deselect on a plain click, but not when the user is orbiting the camera.
+      // Deselect on a plain click (and open the decorating panel on a wall or floor), but not when orbiting the camera.
       const sx = e.clientX, sy = e.clientY;
-      addEventListener('pointerup', u => { if (Math.hypot(u.clientX - sx, u.clientY - sy) < 5) select(null); }, { once: true });
+      addEventListener('pointerup', u => {
+        if (Math.hypot(u.clientX - sx, u.clientY - sy) >= 5) return;
+        select(null);
+        if (p?.paint) for (const f of paintListeners) f(p.paint);
+      }, { once: true });
       return;
     }
     controls.enabled = false;
@@ -312,12 +317,14 @@ export function createInteraction(world) {
   el.addEventListener('pointermove', e => {
     if (drag || e.buttons) return;
     setNdc(e);
-    el.style.cursor = pick() ? 'grab' : '';
+    const p = pick();
+    el.style.cursor = p?.item ? 'grab' : p ? 'pointer' : '';
   });
 
   // ---------- actions ----------
   return {
     onSelect: f => listeners.push(f),
+    onPaint: f => paintListeners.push(f),
     get selected() { return selected; },
     select,
     beginNew,

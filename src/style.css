@@ -78,6 +78,8 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
   box-shadow: 0 6px 20px rgba(60, 40, 20, .12); font-size: 13.5px; line-height: 1.45;
 }
 #help h2 { font-size: 16px; margin: 0 0 6px; }
+#help .credits { margin: 0 0 10px; font-size: 12px; color: var(--muted); }
+#help .credits a { color: inherit; }
 #help ul { margin: 0 0 10px; padding-left: 18px; }
 #help li { margin-bottom: 4px; }
 

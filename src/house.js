@@ -34,7 +34,7 @@ export function findRoom(p) {
 }
 
 // Back-wall windows as [x0, y0, x1, y1].
-const WINDOWS = [
+export const WINDOWS = [
   [-4.3, 1.0, -3.1, 2.2], [2.4, 1.3, 3.8, 2.2],
   [-4.2, 4.0, -3.0, 5.2], [2.3, 4.3, 3.5, 5.2],
   [-3.9, 7.0, -2.7, 8.2], [-0.6, 7.0, 0.6, 8.2], [2.7, 7.0, 3.9, 8.2],
@@ -90,7 +90,8 @@ export function buildHouse() {
   const e = 0.002;
 
   // ---------- ground ----------
-  const lawn = new THREE.Mesh(new THREE.CircleGeometry(18, 64), mat('#8fcf6a', { roughness: 1 }));
+  // Own material (not the shared cache) so the seasons can recolour it.
+  const lawn = new THREE.Mesh(new THREE.CircleGeometry(18, 64), new THREE.MeshStandardMaterial({ color: '#8fcf6a', roughness: 1 }));
   lawn.rotation.x = -Math.PI / 2;
   lawn.position.y = -0.4;
   lawn.receiveShadow = true;
@@ -254,5 +255,20 @@ export function buildHouse() {
   add(cyl(0.13, 0.13, 6.7, '#9e3f2e', 0, 11.78, 0, 16)).rotation.x = Math.PI / 2;
   add(box(0.6, 2.3, 0.6, '#b5523c', 3.0, 11.5, -1.4, 0.02));
 
-  return { group: g };
+  // Snow lying on the roof and chimney, shown in winter.
+  const roofSnow = new THREE.Group();
+  for (const s of [-1, 1]) {
+    const m = box(L + 0.05, 0.1, 6.7, '#f4f8fb', 0, 0, 0, 0.04);
+    m.position.set(s * (2.8 + 0.25 * Math.sin(th)), 9.0 + 2.2 * Math.tan(th) + 0.25 * Math.cos(th), 0);
+    m.rotation.z = -s * th;
+    roofSnow.add(m);
+  }
+  roofSnow.add(box(0.66, 0.1, 0.66, '#f4f8fb', 3.0, 12.69, -1.4, 0.04));
+  roofSnow.add(cyl(0.17, 0.17, 6.75, '#f4f8fb', 0, 11.8, 0, 16));
+  roofSnow.children.at(-1).rotation.x = Math.PI / 2;
+  roofSnow.traverse(o => { o.receiveShadow = true; o.userData.ignore = true; });
+  roofSnow.visible = false;
+  g.add(roofSnow);
+
+  return { group: g, lawn, roofSnow };
 }

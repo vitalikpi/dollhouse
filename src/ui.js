@@ -3,9 +3,10 @@ import * as THREE from 'three';
 import { ITEMS, CATEGORIES, createItem } from './catalog.js';
 import { PRESETS, SKINS, HAIRS } from './figures.js';
 import { ROOMS } from './house.js';
+import { SEASONS } from './lighting.js';
 
 const $ = s => document.querySelector(s);
-const ICON = { Furniture: '🛋️', Kitchen: '🍳', Food: '🍕', Bathroom: '🛁', 'Decor & toys': '🧸', Seasonal: '🎄', People: '🧍', Pets: '🐶', Garden: '🌳' };
+const ICON = { Furniture: '🛋️', Kitchen: '🍳', Food: '🍕', Bathroom: '🛁', Decor: '🖼️', Toys: '🧸', Seasonal: '🎄', People: '🧍', Pets: '🐶', Wildlife: '🦔', Garden: '🌳' };
 const POSES = [['stand', 'Stand'], ['sit', 'Sit'], ['lie', 'Lie down'], ['wave', 'Wave']];
 const TAB_KEY = 'dollhouse3d-tab', HELP_KEY = 'dollhouse3d-help-seen';
 
@@ -85,6 +86,7 @@ export function createUI(world) {
   const act = {
     undo: () => state.undo(),
     night: toggleNight,
+    season: () => lighting.nextSeason(),
     clear: () => state.clear(),
     save: () => {
       const blob = new Blob([JSON.stringify(state.exportData(), null, 1)], { type: 'application/json' });
@@ -131,6 +133,7 @@ export function createUI(world) {
   function refresh() {
     $('[data-act=undo]').disabled = !state.canUndo;
     $('[data-act=night]').textContent = lighting.night ? '☀️ Day' : '🌙 Night';
+    $('[data-act=season]').textContent = SEASONS[lighting.season].name;
     for (const b of roomsEl.querySelectorAll('[data-lamp]')) b.classList.toggle('lit', !!lighting.lamps[b.dataset.lamp]);
   }
   state.onChange(refresh);
@@ -179,7 +182,7 @@ export function createUI(world) {
     if (mod || e.altKey) return;
     const keys = {
       Backspace: ix.remove, Delete: ix.remove, Escape: () => ix.select(null),
-      r: () => ix.rotate(-45), R: () => ix.rotate(45), d: ix.duplicate, n: toggleNight,
+      r: () => ix.rotate(-45), R: () => ix.rotate(45), d: ix.duplicate, n: toggleNight, s: () => lighting.nextSeason(),
       0: () => focus('house'),
     };
     ROOMS.forEach((r, i) => { keys[i + 1] = () => focus(r.id); });

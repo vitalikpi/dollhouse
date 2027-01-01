@@ -96,5 +96,6 @@ renderer.setAnimationLoop(ms => {
   controls.update();
   controls.target.clamp(TARGET_MIN, TARGET_MAX);
   world.interaction.tick(ms / 1000);
+  world.lighting.tick(ms / 1000);
   renderer.render(scene, camera);
 });

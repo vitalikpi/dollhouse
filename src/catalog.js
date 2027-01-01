@@ -380,6 +380,34 @@ def('trashcan', {
   build: c => G(cyl(0.14, 0.12, 0.4, c, 0, 0.2, 0, 20), scl(hemi(0.145, Math.PI / 2, shade(c, -0.08), 0, 0.4, 0), 1, 0.35, 1),
     box(0.1, 0.02, 0.05, BLACK, 0, 0.01, 0.15, 0.005)),
 });
+def('spray', {
+  name: 'Cleaning spray', cat, size: [0.12, 0.24, 0.08], colors: ['#4f86c6', '#7cb77c', '#f1c24b', '#e5735f'],
+  build: c => G(cyl(0.036, 0.038, 0.15, c, 0, 0.075, 0, 18), cyl(0.0375, 0.0385, 0.05, WHITE, 0, 0.07, 0, 18),
+    cyl(0.014, 0.02, 0.03, WHITE, 0, 0.165, 0, 12), box(0.06, 0.035, 0.03, WHITE, 0.012, 0.195, 0, 0.01),
+    box(0.02, 0.014, 0.014, BLACK, 0.048, 0.2, 0, 0.004), rot(box(0.01, 0.045, 0.016, WHITE, 0.035, 0.165, 0, 0.004), 0, 0, 0.35)),
+});
+def('dishsoap', {
+  name: 'Washing-up liquid', cat, size: [0.22, 0.18, 0.08], colors: ['#7cb77c', '#f1c24b', '#4f86c6', '#f2a3b5'],
+  build: c => G(box(0.06, 0.13, 0.04, c, -0.05, 0.065, 0, 0.018), cone(0.014, 0.03, WHITE, -0.05, 0.145, 0, 10),
+    box(0.04, 0.04, 0.003, WHITE, -0.05, 0.06, 0.021, 0),
+    // A sponge with a green scrubby side, and a few bubbles.
+    box(0.1, 0.03, 0.065, '#f6d04d', 0.055, 0.015, 0, 0.01), box(0.1, 0.012, 0.065, '#3f8f5a', 0.055, 0.036, 0, 0.004),
+    noShadow(sph(0.012, mat('#ffffff', { transparent: true, opacity: 0.7 }), 0.03, 0.055, 0.01)),
+    noShadow(sph(0.009, mat('#ffffff', { transparent: true, opacity: 0.7 }), 0.07, 0.052, -0.015))),
+});
+def('mopbucket', {
+  name: 'Mop & bucket', cat, size: [0.36, 1.0, 0.34], colors: ['#4f86c6', '#e5735f', '#f1c24b', '#7cb77c'],
+  build: c => G(cyl(0.15, 0.12, 0.24, c, 0, 0.12, 0, 22), rot(torus(0.15, 0.012, shade(c, -0.1), 0, 0.24, 0), Math.PI / 2, 0, 0),
+    torus(0.15, 0.006, METAL, 0, 0.24, 0, Math.PI), noShadow(cyl(0.14, 0.14, 0.01, mat('#8fd3f0', { transparent: true, opacity: 0.6 }), 0, 0.21, 0)),
+    cyl(0.055, 0.07, 0.07, '#ece6d8', 0.03, 0.225, 0, 14), rod([0.03, 0.25, 0], [0.11, 0.98, -0.05], 0.012, WOOD)),
+});
+def('broom', {
+  name: 'Broom & dustpan', cat, size: [0.5, 1.05, 0.22], colors: ['#e5735f', '#4f86c6', '#7cb77c', '#f1c24b'],
+  build: c => G(box(0.26, 0.15, 0.04, '#e0c27a', -0.1, 0.075, 0, 0.01), box(0.28, 0.06, 0.06, c, -0.1, 0.18, 0, 0.015),
+    cyl(0.013, 0.013, 0.84, WOOD, -0.1, 0.63, 0, 8), sph(0.02, c, -0.1, 1.05, 0),
+    box(0.2, 0.012, 0.18, c, 0.15, 0.006, 0.02, 0.004), box(0.2, 0.06, 0.012, c, 0.15, 0.03, -0.068, 0.004),
+    rot(box(0.03, 0.015, 0.1, shade(c, -0.1), 0.15, 0.06, -0.11, 0.005), 0.4, 0, 0)),
+});
 
 // ---------------------------------------------------------------- Food
 cat = 'Food';
@@ -588,6 +616,37 @@ def('toothbrush', {
   build: c => G(cyl(0.03, 0.025, 0.09, c, 0, 0.045, 0, 14),
     rot(cyl(0.006, 0.006, 0.15, '#e5735f', -0.01, 0.12, 0, 6), 0, 0, 0.2), rot(box(0.012, 0.03, 0.015, WHITE, -0.026, 0.19, 0.006, 0.003), 0, 0, 0.2),
     rot(cyl(0.006, 0.006, 0.15, '#4f86c6', 0.012, 0.12, 0.005, 6), 0, 0, -0.2), rot(box(0.012, 0.03, 0.015, WHITE, 0.028, 0.19, 0.011, 0.003), 0, 0, -0.2)),
+});
+// A toilet roll standing on end, with its cardboard tube showing.
+const loo = (c, x, y, z) => [cyl(0.05, 0.05, 0.1, c, x, y + 0.05, z, 20), cyl(0.019, 0.019, 0.102, '#b08a5a', x, y + 0.05, z, 12)];
+def('toiletpaper', {
+  name: 'Toilet paper', cat, size: [0.22, 0.2, 0.11], colors: [WHITE, '#f2a3b5', '#9fd0e8', '#f6e7a8'],
+  build: c => G(loo(c, -0.052, 0, 0), loo(c, 0.052, 0, 0), loo(c, 0, 0.1, 0)),
+});
+def('tpholder', {
+  name: 'Loo roll holder', cat, size: [0.2, 0.18, 0.13], wallMount: true, colors: [METAL, WHITE, BRASS, BLACK],
+  build: c => G(box(0.18, 0.04, 0.02, c, 0, 0.03, 0.01, 0.008),
+    box(0.015, 0.015, 0.07, c, -0.075, 0.03, 0.05, 0.005), box(0.015, 0.015, 0.07, c, 0.075, 0.03, 0.05, 0.005),
+    rot(cyl(0.008, 0.008, 0.16, c, 0, 0.03, 0.075, 8), 0, 0, Math.PI / 2),
+    rot(cyl(0.05, 0.05, 0.11, WHITE, 0, 0.03, 0.075, 20), 0, 0, Math.PI / 2),
+    box(0.11, 0.1, 0.004, WHITE, 0, -0.03, 0.124, 0)),
+});
+def('shampoo', {
+  name: 'Shampoo', cat, size: [0.2, 0.24, 0.08], colors: ['#9b6cc6', '#4f86c6', '#f2a3b5', '#7cb77c', '#f1c24b'],
+  build: c => G(
+    // A pump bottle…
+    box(0.08, 0.17, 0.05, c, -0.045, 0.085, 0, 0.02), box(0.055, 0.07, 0.003, WHITE, -0.045, 0.09, 0.026, 0),
+    cyl(0.01, 0.01, 0.04, WHITE, -0.045, 0.19, 0, 8), box(0.02, 0.014, 0.02, WHITE, -0.045, 0.214, 0, 0.004),
+    box(0.035, 0.01, 0.01, WHITE, -0.025, 0.216, 0, 0.003),
+    // …and a squeeze bottle with a flip cap.
+    scl(cap(0.035, 0.07, shade(c, 0.15), 0.05, 0.07, 0), 1, 1, 0.75), cyl(0.02, 0.022, 0.03, WHITE, 0.05, 0.155, 0, 12),
+    box(0.04, 0.04, 0.003, WHITE, 0.05, 0.07, 0.027, 0)),
+});
+def('soap', {
+  name: 'Soap dish', cat, size: [0.16, 0.08, 0.12], colors: ['#f2a3b5', '#a8d5a2', '#f6e7a8', '#9fd0e8'],
+  build: c => G(scl(cyl(0.075, 0.06, 0.02, WHITE, 0, 0.01, 0, 20), 1, 1, 0.75), box(0.1, 0.035, 0.065, c, 0, 0.037, 0, 0.015),
+    noShadow(sph(0.012, mat('#ffffff', { transparent: true, opacity: 0.7 }), -0.02, 0.062, 0.01)),
+    noShadow(sph(0.008, mat('#ffffff', { transparent: true, opacity: 0.7 }), 0.015, 0.06, -0.01))),
 });
 
 // ---------------------------------------------------------------- Decor

@@ -109,7 +109,9 @@ export function createUI(world) {
   }
 
   // ---------- top bar ----------
-  const toggleNight = () => lighting.setNight(!lighting.night);
+  const { sound } = world;
+  const toggleNight = () => { lighting.setNight(!lighting.night); sound.play(lighting.night ? 'night' : 'day'); };
+  const nextSeason = () => { lighting.nextSeason(); sound.play('chime'); };
   // Full screen hides the browser's own bars (Silk, Chrome…); older WebKit needs the prefixed calls.
   const doc = document.documentElement;
   const fsElement = () => document.fullscreenElement || document.webkitFullscreenElement;
@@ -126,7 +128,8 @@ export function createUI(world) {
   const act = {
     undo: () => state.undo(),
     night: toggleNight,
-    season: () => lighting.nextSeason(),
+    season: nextSeason,
+    sound: () => sound.toggleMute(),
     fullscreen: toggleFullscreen,
     clear: () => state.clear(),
     save: () => {
@@ -168,17 +171,19 @@ export function createUI(world) {
     const f = e.target.closest('[data-focus]');
     if (f) focus(f.dataset.focus);
     const l = e.target.closest('[data-lamp]');
-    if (l) lighting.toggleLamp(l.dataset.lamp);
+    if (l) { lighting.toggleLamp(l.dataset.lamp); sound.play('click'); }
   });
 
   function refresh() {
     $('[data-act=undo]').disabled = !state.canUndo;
     $('[data-act=night]').textContent = lighting.night ? '☀️ Day' : '🌙 Night';
     $('[data-act=season]').textContent = SEASONS[lighting.season].name;
+    $('[data-act=sound]').textContent = sound.muted ? '🔇 Sound off' : '🔊 Sound';
     for (const b of roomsEl.querySelectorAll('[data-lamp]')) b.classList.toggle('lit', !!lighting.lamps[b.dataset.lamp]);
   }
   state.onChange(refresh);
   lighting.onChange(refresh);
+  sound.onChange(refresh);
 
   // ---------- selected item panel ----------
   const panel = $('#selpanel');
@@ -224,8 +229,8 @@ export function createUI(world) {
     if (!b) return;
     if (paint && !ix.selected) {
       if (b.dataset.part) return renderPaint({ ...paint, part: b.dataset.part });
-      if (b.dataset.pat) { world.decor.set(paint.room, paint.part, { p: b.dataset.pat }); return renderPaint(paint); }
-      if (b.dataset.k === 'paint') { world.decor.set(paint.room, paint.part, { a: b.dataset.c }); return renderPaint(paint); }
+      if (b.dataset.pat) { world.decor.set(paint.room, paint.part, { p: b.dataset.pat }); sound.play('sparkle'); return renderPaint(paint); }
+      if (b.dataset.k === 'paint') { world.decor.set(paint.room, paint.part, { a: b.dataset.c }); sound.play('sparkle'); return renderPaint(paint); }
     }
     if (b.dataset.a) ({ close: () => ix.select(null), rotL: () => ix.rotate(45), rotR: () => ix.rotate(-45), dup: ix.duplicate, del: ix.remove })[b.dataset.a]();
     else if (b.dataset.pose) ix.setPose(b.dataset.pose);
@@ -242,7 +247,7 @@ export function createUI(world) {
     if (mod || e.altKey) return;
     const keys = {
       Backspace: ix.remove, Delete: ix.remove, Escape: () => ix.select(null),
-      r: () => ix.rotate(-45), R: () => ix.rotate(45), d: ix.duplicate, n: toggleNight, s: () => lighting.nextSeason(), f: () => canFullscreen && toggleFullscreen(),
+      r: () => ix.rotate(-45), R: () => ix.rotate(45), d: ix.duplicate, n: toggleNight, s: nextSeason, m: () => sound.toggleMute(), f: () => canFullscreen && toggleFullscreen(),
       0: () => focus('house'),
     };
     ROOMS.forEach((r, i) => { keys[i + 1] = () => focus(r.id); });

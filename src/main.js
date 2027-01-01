@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { buildHouse, ROOM_BY_ID, Z1 } from './house.js';
 import { createLighting } from './lighting.js';
 import { createDecor } from './decor.js';
+import { createSound } from './sound.js';
 import { createState } from './state.js';
 import { createInteraction } from './interaction.js';
 import { createUI } from './ui.js';
@@ -43,7 +44,7 @@ scene.add(house.group);
 const itemRoot = new THREE.Group();
 scene.add(itemRoot);
 
-const world = { scene, camera, renderer, controls, house, itemRoot, focusRoom: 'house' };
+const world = { scene, camera, renderer, controls, house, itemRoot, focusRoom: 'house', sound: createSound() };
 world.lighting = createLighting(world);
 world.decor = createDecor(world);
 world.state = createState(world);
@@ -78,6 +79,8 @@ createUI(world);
 world.state.init();
 world.lighting.onChange(() => world.state.persist());
 world.decor.onChange(() => world.state.persist());
+world.lighting.onChange(() => world.sound.setScene(world.lighting.season, world.lighting.night));
+world.sound.setScene(world.lighting.season, world.lighting.night);
 
 function resize() {
   const w = view.clientWidth, h = view.clientHeight;

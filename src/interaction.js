@@ -205,6 +205,7 @@ export function createInteraction(world) {
     if (p?.lamp) {
       controls.enabled = false;
       world.lighting.toggleLamp(p.lamp);
+      world.sound.play('click');
       addEventListener('pointerup', () => { controls.enabled = true; }, { once: true });
       return;
     }
@@ -240,6 +241,7 @@ export function createInteraction(world) {
     itemRoot.add(obj);
     autoPlace(obj);
     select(obj);
+    world.sound.play('pop');
     world.state.commit();
   }
 
@@ -254,6 +256,7 @@ export function createInteraction(world) {
       itemRoot.attach(d.obj);
       d.obj.rotation.x = d.obj.rotation.z = 0;
       document.body.classList.add('dragging');
+      world.sound.play('pickup');
     }
     if (far) d.moved = true;
     const inside = setNdc(e);
@@ -280,6 +283,7 @@ export function createInteraction(world) {
     if (d.isNew && !d.moved) {
       autoPlace(o);
       select(o);
+      world.sound.play('pop');
       world.state.commit();
       return;
     }
@@ -287,6 +291,7 @@ export function createInteraction(world) {
     if (!d.isNew && overCatalog) {
       o.removeFromParent();
       select(null);
+      world.sound.play('whoosh');
       world.state.commit();
       return;
     }
@@ -300,6 +305,7 @@ export function createInteraction(world) {
       return;
     }
     finalize(o, d.placement, d);
+    world.sound.play(d.isNew ? 'pop' : 'place');
     o.visible = true;
     select(o);
     world.state.commit();
@@ -333,6 +339,7 @@ export function createInteraction(world) {
     rotate(deg) {
       if (!selected) return;
       selected.rotation.y += (deg * Math.PI) / 180;
+      world.sound.play('tick');
       world.state.commit('rotate');
     },
 
@@ -340,6 +347,7 @@ export function createInteraction(world) {
       if (!selected) return;
       selected.removeFromParent();
       select(null);
+      world.sound.play('whoosh');
       world.state.commit();
     },
 
@@ -375,6 +383,7 @@ export function createInteraction(world) {
         made.set(r.uid, o);
       }
       select(made.get(top.uid));
+      world.sound.play('pop');
       world.state.commit();
     },
 
@@ -389,6 +398,7 @@ export function createInteraction(world) {
       for (const c of [...o.children]) if (c.userData.uid) fresh.add(c);
       o.removeFromParent();
       select(fresh);
+      world.sound.play('tick');
       world.state.commit();
     },
 
@@ -398,6 +408,7 @@ export function createInteraction(world) {
       const u = o.userData;
       u.pose = p;
       u.ctl.setPose(p, u.anchor != null && p === 'sit');
+      world.sound.play('tick');
       world.state.commit();
       select(o);
     },

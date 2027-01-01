@@ -42,9 +42,35 @@ export function createUI(world) {
   grid.addEventListener('pointerdown', e => {
     const t = e.target.closest('.tile');
     if (!t || e.button !== 0) return;
+    if (e.pointerType === 'touch') return touchTile(t.dataset.id, e);
     e.preventDefault();
     ix.beginNew(t.dataset.id, e);
   });
+  // On touch the list must still scroll: a swipe up/down scrolls it (the browser then cancels the
+  // pointer), a sideways swipe drags the item out towards the house, and a tap drops it in the room.
+  function touchTile(id, down) {
+    const start = { clientX: down.clientX, clientY: down.clientY };
+    const done = () => {
+      removeEventListener('pointermove', move);
+      removeEventListener('pointerup', up);
+      removeEventListener('pointercancel', done);
+    };
+    const move = e => {
+      if (e.pointerId !== down.pointerId) return;
+      const dx = e.clientX - start.clientX, dy = e.clientY - start.clientY;
+      if (Math.hypot(dx, dy) < 10) return;
+      done();
+      if (Math.abs(dx) > Math.abs(dy)) ix.beginNew(id, start);
+    };
+    const up = e => {
+      if (e.pointerId !== down.pointerId) return;
+      done();
+      ix.addNew(id);
+    };
+    addEventListener('pointermove', move);
+    addEventListener('pointerup', up);
+    addEventListener('pointercancel', done);
+  }
 
   // Thumbnails are rendered once with a small offscreen renderer, current tab first.
   async function makeThumbs() {
@@ -83,10 +109,24 @@ export function createUI(world) {
 
   // ---------- top bar ----------
   const toggleNight = () => lighting.setNight(!lighting.night);
+  // Full screen hides the browser's own bars (Silk, Chrome…); older WebKit needs the prefixed calls.
+  const doc = document.documentElement;
+  const fsElement = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const canFullscreen = !!(doc.requestFullscreen || doc.webkitRequestFullscreen);
+  const toggleFullscreen = () => {
+    if (fsElement()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else (doc.requestFullscreen || doc.webkitRequestFullscreen).call(doc)?.catch?.(() => {});
+  };
+  const fsBtn = $('[data-act=fullscreen]');
+  fsBtn.hidden = !canFullscreen;
+  const markFullscreen = () => { fsBtn.textContent = fsElement() ? '⛶ Exit full screen' : '⛶ Full screen'; };
+  document.addEventListener('fullscreenchange', markFullscreen);
+  document.addEventListener('webkitfullscreenchange', markFullscreen);
   const act = {
     undo: () => state.undo(),
     night: toggleNight,
     season: () => lighting.nextSeason(),
+    fullscreen: toggleFullscreen,
     clear: () => state.clear(),
     save: () => {
       const blob = new Blob([JSON.stringify(state.exportData(), null, 1)], { type: 'application/json' });
@@ -149,7 +189,7 @@ export function createUI(world) {
     const u = o.userData, d = u.def;
     let h = `<div class="sp-head"><b>${d.name}</b><button data-a="close" title="Deselect (Esc)">✕</button></div>
       <div class="sp-row">
-        <button data-a="rotL" title="Rotate left (Shift+R)">⟲</button><button data-a="rotR" title="Rotate right (R)">⟳</button>
+        <button data-a="rotL" title="Rotate left (Shift+R)">↺ Turn</button><button data-a="rotR" title="Rotate right (R)">↻ Turn</button>
         <button data-a="dup" title="Duplicate (D)">⧉ Copy</button><button data-a="del" class="danger" title="Delete (Backspace)">🗑 Delete</button>
       </div>`;
     if (u.ctl) {
@@ -182,7 +222,7 @@ export function createUI(world) {
     if (mod || e.altKey) return;
     const keys = {
       Backspace: ix.remove, Delete: ix.remove, Escape: () => ix.select(null),
-      r: () => ix.rotate(-45), R: () => ix.rotate(45), d: ix.duplicate, n: toggleNight, s: () => lighting.nextSeason(),
+      r: () => ix.rotate(-45), R: () => ix.rotate(45), d: ix.duplicate, n: toggleNight, s: () => lighting.nextSeason(), f: () => canFullscreen && toggleFullscreen(),
       0: () => focus('house'),
     };
     ROOMS.forEach((r, i) => { keys[i + 1] = () => focus(r.id); });

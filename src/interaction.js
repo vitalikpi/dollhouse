@@ -229,6 +229,15 @@ export function createInteraction(world) {
     startWin();
   }
 
+  // Drop a new item straight into the room being viewed (a tap on a catalogue tile).
+  function addNew(type) {
+    const obj = createItem({ type, color: ITEMS[type].colors[0] });
+    itemRoot.add(obj);
+    autoPlace(obj);
+    select(obj);
+    world.state.commit();
+  }
+
   function onMove(e) {
     const d = drag;
     if (!d) return;
@@ -312,6 +321,7 @@ export function createInteraction(world) {
     get selected() { return selected; },
     select,
     beginNew,
+    addNew,
 
     rotate(deg) {
       if (!selected) return;

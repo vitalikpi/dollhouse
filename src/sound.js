@@ -1,12 +1,21 @@
-// All the game's sounds, synthesised with Web Audio so the project needs no sound files.
-// Short effects (pop, whoosh, click…) play on actions; soft ambience follows the season and time of day.
+// All the game's sounds. Effects (pop, whoosh, click…) and the seasonal ambience are synthesised with
+// Web Audio; animals and the baby play short recorded clips from public/sounds (credited in credits.js).
 // Browsers only allow audio after a tap or key press, so nothing is created until then.
 const KEY = 'dollhouse3d-sound';
+
+// Which clip an item plays when tapped, and at what speed (small animals share a squeak, sped up).
+const ITEM_SOUNDS = {
+  dog: ['dog'], cat: ['cat'], guineapig: ['guineapig'], bunny: ['guineapig', 1.3], hamstercage: ['guineapig', 1.6],
+  parrot: ['parrot'], hen: ['hen'], pony: ['pony'], mallard: ['duck'], frog: ['frog'], pond: ['frog', 0.9], owl: ['owl'],
+  fishbowl: ['bubbles'], aquarium: ['bubbles'], robin: ['robin'], birdhouse: ['robin', 1.1], squirrel: ['squirrel'],
+  fox: ['fox'], p_baby: ['baby'],
+};
+const CLIPS = [...new Set(Object.values(ITEM_SOUNDS).map(([c]) => c))];
 
 export function createSound() {
   let ctx = null, master, sfx, amb, noise, muted = false;
   let scene = { season: 'summer', night: false };
-  const loops = {}, listeners = [];
+  const loops = {}, listeners = [], clips = {};
   try { muted = localStorage.getItem(KEY) === 'off'; } catch { /* no storage: sound stays on */ }
 
   // ---------- setup on the first gesture ----------
@@ -24,6 +33,10 @@ export function createSound() {
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       buildLoops();
       setScene(scene.season, scene.night);
+      // Fetch the recorded clips in the background (about 250 KB); relative URLs work under any sub-path.
+      for (const c of CLIPS) {
+        clips[c] = fetch(`sounds/${c}.mp3`).then(r => r.arrayBuffer()).then(b => ctx.decodeAudioData(b)).catch(() => null);
+      }
     }
     if (ctx.state === 'suspended' && !muted && !document.hidden) ctx.resume();
     return true;
@@ -143,6 +156,18 @@ export function createSound() {
     play(name) {
       if (muted || !ensure() || ctx.state !== 'running') return;
       EFFECTS[name]?.();
+    },
+    // The animal sound for an item type, if it has one.
+    async playItem(type) {
+      const s = ITEM_SOUNDS[type];
+      if (!s || muted || !ensure() || ctx.state !== 'running') return;
+      const buf = await clips[s[0]];
+      if (!buf) return;
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.playbackRate.value = (s[1] ?? 1) * (0.95 + Math.random() * 0.1);
+      src.connect(sfx);
+      src.start();
     },
     setScene,
     toggleMute() {

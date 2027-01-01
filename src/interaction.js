@@ -278,7 +278,9 @@ export function createInteraction(world) {
     stopWin();
     controls.enabled = true;
     document.body.classList.remove('dragging', 'drop-remove');
-    if (!d || !d.started) return;
+    if (!d) return;
+    // A tap (no drag) on an animal makes it call out.
+    if (!d.started) { if (!d.isNew) world.sound.playItem(d.obj.userData.type); return; }
     const o = d.obj;
     if (d.isNew && !d.moved) {
       autoPlace(o);

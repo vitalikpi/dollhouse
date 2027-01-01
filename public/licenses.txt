@@ -51,3 +51,84 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
+
+
+Sound effects
+=============
+
+The animal sounds in sounds/ come from Freesound (https://freesound.org). They keep their own
+licences and are not covered by the MIT licence above. Each file is Freesound's MP3 preview of
+the original recording, trimmed and volume-levelled for this game. Thank you to every author!
+
+sounds/dog.mp3 (Dog)
+  "LBS_FX DOG Small Alert Bark001.wav" by LittleBigSounds
+  https://freesound.org/people/LittleBigSounds/sounds/163459/
+  Licence: CC0 1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+
+sounds/cat.mp3 (Cat)
+  "cat meow" by tuberatanka
+  https://freesound.org/people/tuberatanka/sounds/110011/
+  Licence: CC0 1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+
+sounds/guineapig.mp3 (Guinea pig, bunny, hamster)
+  "Guineapig" by RICHERlandTV
+  https://freesound.org/people/RICHERlandTV/sounds/435748/
+  Licence: CC0 1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+
+sounds/parrot.mp3 (Parrot)
+  "Parrots - Blue-and-Gold Macaw, Squawk" by TheKingOfGeeks360
+  https://freesound.org/people/TheKingOfGeeks360/sounds/879960/
+  Licence: CC0 1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+
+sounds/hen.mp3 (Hen)
+  "Chicken Single Alarm Call" by Rudmer_Rotteveel
+  https://freesound.org/people/Rudmer_Rotteveel/sounds/316920/
+  Licence: CC0 1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+
+sounds/pony.mp3 (Pony)
+  "horse neigh shortened.wav" by shadoWisp
+  https://freesound.org/people/shadoWisp/sounds/269571/
+  Licence: CC0 1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+
+sounds/duck.mp3 (Wild duck)
+  "quack.wav" by Reitanna
+  https://freesound.org/people/Reitanna/sounds/242664/
+  Licence: CC0 1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+
+sounds/frog.mp3 (Frog, pond)
+  "Frog.ogg" by egomassive
+  https://freesound.org/people/egomassive/sounds/536759/
+  Licence: CC0 1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+
+sounds/owl.mp3 (Owl)
+  "Owl Hoot" by Breviceps
+  https://freesound.org/people/Breviceps/sounds/465697/
+  Licence: CC0 1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+
+sounds/bubbles.mp3 (Fish bowl, aquarium)
+  "Underwater Bubbles Rising" by Qvantor
+  https://freesound.org/people/Qvantor/sounds/882270/
+  Licence: CC0 1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+
+sounds/robin.mp3 (Robin, bird house)
+  "Bird Whistling, Robin, Single, 13.wav" by InspectorJ (www.jshaw.co.uk)
+  https://freesound.org/people/InspectorJ/sounds/456440/
+  Licence: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
+
+sounds/squirrel.mp3 (Squirrel)
+  "Rodents - Eastern Gray Squirrel; Chatter, Close Perspective" by TheKingOfGeeks360
+  https://freesound.org/people/TheKingOfGeeks360/sounds/852386/
+  Licence: CC0 1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+
+sounds/fox.mp3 (Fox)
+  "foxBark2.wav" by Setzilla
+  https://freesound.org/people/Setzilla/sounds/173208/
+  Licence: CC0 1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+
+sounds/baby.mp3 (Baby)
+  "babygiggle.mp3" by jamesmbock
+  https://freesound.org/people/jamesmbock/sounds/458645/
+  Licence: CC0 1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+
+CC0 1.0 (public domain dedication): https://creativecommons.org/publicdomain/zero/1.0/legalcode
+CC BY 4.0 (attribution required):     https://creativecommons.org/licenses/by/4.0/legalcode

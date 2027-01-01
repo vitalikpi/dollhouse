@@ -4,6 +4,7 @@ import { ITEMS, CATEGORIES, createItem } from './catalog.js';
 import { PRESETS, SKINS, HAIRS } from './figures.js';
 import { ROOMS, ROOM_BY_ID } from './house.js';
 import { PATTERNS, PALETTE, previewUrl } from './decor.js';
+import { SOUND_CREDITS, SOFTWARE_CREDITS } from './credits.js';
 import { SEASONS } from './lighting.js';
 
 const $ = s => document.querySelector(s);
@@ -141,7 +142,8 @@ export function createUI(world) {
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     },
     open: () => $('#file').click(),
-    help: () => { $('#help').hidden = !$('#help').hidden; },
+    help: () => { $('#about').hidden = true; $('#help').hidden = !$('#help').hidden; },
+    about: () => { $('#help').hidden = true; $('#about').hidden = !$('#about').hidden; },
   };
   $('#topbar').addEventListener('click', e => {
     const b = e.target.closest('[data-act]');
@@ -157,6 +159,27 @@ export function createUI(world) {
     if (e.target.closest('[data-close]')) { $('#help').hidden = true; store.set(HELP_KEY, '1'); }
   });
   if (!store.get(HELP_KEY)) $('#help').hidden = false;
+  $('#help').addEventListener('click', e => {
+    if (e.target.closest('[data-about]')) { e.preventDefault(); act.about(); }
+  });
+
+  // ---------- about & credits ----------
+  const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const link = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${esc(text)}</a>`;
+  $('#about').innerHTML = `<h2>🏠 Dollhouse</h2>
+    <p>A 3D dollhouse to decorate and play in. Free and non-commercial, made with love. The code is open source under the
+      ${link('https://github.com/vitalikpi/dollhouse/blob/main/LICENSE', 'MIT licence')} on ${link('https://github.com/vitalikpi/dollhouse', 'GitHub')}.</p>
+    <h3>🔊 Sounds</h3>
+    <p class="credits">Animal sounds come from ${link('https://freesound.org', 'Freesound')}, trimmed and volume-levelled for the game.
+      They keep their own licences (not MIT). Thank you to every author!</p>
+    <ul>${SOUND_CREDITS.map(c => `<li><b>${esc(c.use)}:</b> ${link(c.url, '“' + c.title + '”')} by ${esc(c.author)}
+      <span class="lic">(${link(c.licenseUrl, c.license)})</span></li>`).join('')}</ul>
+    <h3>🧩 Software</h3>
+    <ul>${SOFTWARE_CREDITS.map(c => `<li>${link(c.url, c.name)} <span class="lic">(${link(c.licenseUrl, c.license)})</span></li>`).join('')}</ul>
+    <p class="credits">Everything else (models, patterns, effects and weather sounds) is made in code for this game.
+      Full licence texts: ${link('licenses.txt', 'licenses.txt')}.</p>
+    <button data-close>Close</button>`;
+  $('#about').addEventListener('click', e => { if (e.target.closest('[data-close]')) $('#about').hidden = true; });
 
   // ---------- rooms bar ----------
   const roomsEl = $('#rooms');

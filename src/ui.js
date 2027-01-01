@@ -167,7 +167,7 @@ export function createUI(world) {
   const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const link = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${esc(text)}</a>`;
   $('#about').innerHTML = `<h2>🏠 Dollhouse</h2>
-    <p>A 3D dollhouse to decorate and play in. Free and non-commercial, made with love. The code is open source under the
+    <p>A 3D dollhouse to decorate and play in. Free and non-commercial, made with AI. The code is open source under the
       ${link('https://github.com/vitalikpi/dollhouse/blob/main/LICENSE', 'MIT licence')} on ${link('https://github.com/vitalikpi/dollhouse', 'GitHub')}.</p>
     <h3>🔊 Sounds</h3>
     <p class="credits">Animal sounds come from ${link('https://freesound.org', 'Freesound')}, trimmed and volume-levelled for the game.

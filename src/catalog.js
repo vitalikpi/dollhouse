@@ -1404,6 +1404,31 @@ def('bike', {
       [-1, 1].map(s => box(0.06, 0.015, 0.03, BLACK, s * 0.06, s > 0 ? 0.13 : 0.27, -0.02, 0.003)));
   },
 });
+// An open-top family car with four seats, so people can be sat in it; it faces +z like a seated figure.
+def('car', {
+  name: 'Car', cat, size: [1.6, 1.2, 2.7], colors: ['#e5735f', '#4f86c6', '#f1c24b', '#7cb77c', '#c86bc6', WHITE],
+  anchors: [[-0.35, 0.12], [0.35, 0.12], [-0.3, -0.6], [0.3, -0.6]].map(([x, z]) => ({ type: 'sit', pos: [x, 0.55, z], rotY: 0 })),
+  build: c => {
+    const seat = '#5a4a3a';
+    return G(box(1.4, 0.2, 2.5, '#333333', 0, 0.25, 0, 0.04),
+      [-1, 1].map(s => box(0.1, 0.5, 2.6, c, s * 0.7, 0.55, 0, 0.05)),
+      box(1.5, 0.5, 0.6, c, 0, 0.55, 1.0, 0.1), box(1.5, 0.5, 0.45, c, 0, 0.55, -1.075, 0.1),
+      // Dashboard, steering wheel and a windscreen leaning back.
+      box(1.3, 0.14, 0.12, '#444444', 0, 0.78, 0.64, 0.03), rod([-0.35, 0.78, 0.62], [-0.35, 0.9, 0.52], 0.02, BLACK),
+      rot(torus(0.12, 0.018, BLACK, -0.35, 0.92, 0.5), -0.5, 0, 0),
+      rot(box(1.3, 0.34, 0.02, GLASS('#cfeeff'), 0, 0.97, 0.74, 0), -0.35, 0, 0),
+      rot(box(1.36, 0.03, 0.04, c, 0, 1.13, 0.8, 0.01), -0.35, 0, 0),
+      // Two front seats and a back bench.
+      [-0.35, 0.35].map(x => [box(0.5, 0.12, 0.42, seat, x, 0.49, 0.12, 0.04), box(0.5, 0.5, 0.1, seat, x, 0.78, -0.13, 0.04)]),
+      box(1.2, 0.12, 0.42, seat, 0, 0.49, -0.6, 0.04), box(1.2, 0.5, 0.1, seat, 0, 0.78, -0.85, 0.04),
+      // Wheels, lights, bumpers and grille.
+      [-0.72, 0.72].flatMap(x => [-0.85, 0.85].flatMap(z => [rot(cyl(0.22, 0.22, 0.16, BLACK, x, 0.22, z, 20), 0, 0, Math.PI / 2),
+        rot(cyl(0.1, 0.1, 0.17, METAL, x, 0.22, z, 14), 0, 0, Math.PI / 2)])),
+      [-0.5, 0.5].map(x => [scl(sph(0.08, glow('#fff3c0'), x, 0.62, 1.3), 1, 1, 0.4), box(0.16, 0.08, 0.03, glow('#e02b2b'), x, 0.62, -1.3, 0.01)]),
+      box(1.55, 0.1, 0.1, METAL, 0, 0.3, 1.33, 0.04), box(1.55, 0.1, 0.1, METAL, 0, 0.3, -1.33, 0.04),
+      box(0.5, 0.15, 0.02, '#444444', 0, 0.5, 1.31, 0.01));
+  },
+});
 
 // ---------------------------------------------------------------- instances
 const SURF_MAT = new THREE.MeshBasicMaterial();
